@@ -25,12 +25,11 @@ export default function Home() {
     <>
       <section className="home-hero" aria-labelledby="home-title">
         <picture className="home-hero-picture">
-          <source media="(min-width: 901px)" srcSet={asset('/images/hero-panorama.webp')} />
           <img
-            src={asset('/images/hero-cutout.webp')}
+            src={asset('/images/hero-panorama.webp')}
             alt={t.home.heroAlt}
-            width="1025"
-            height="1534"
+            width="1672"
+            height="941"
             fetchPriority="high"
           />
         </picture>

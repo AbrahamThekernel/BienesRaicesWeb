@@ -2157,11 +2157,6 @@ select {
     opacity: 0.92;
   }
 
-  .home-hero-picture img {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
   .home-hero-content {
     padding-top: 7rem;
     padding-bottom: 9rem;
@@ -2376,7 +2371,7 @@ select {
   .home-hero-picture {
     right: -10rem;
     height: 720px;
-    opacity: 0.52;
+    opacity: 0.92;
   }
 
   .home-hero-content {
