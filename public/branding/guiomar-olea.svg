@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 64" role="img" aria-labelledby="title">
+  <title id="title">Guiomar Olea</title>
+  <g fill="none" stroke="#343130" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2">
+    <path d="M43 15c-3.2-4.4-7.6-6.6-12.4-6.6-8.8 0-15.7 8-15.7 18.5 0 10.4 6.4 18.2 15.4 18.2 7.2 0 13.4-5.8 13.4-13.6V30H32"/>
+    <ellipse cx="57" cy="27" rx="14.8" ry="19.4" transform="rotate(12 57 27)"/>
+  </g>
+  <text x="46" y="60" fill="#343130" font-family="Georgia, serif" font-size="6" letter-spacing="2.1" text-anchor="middle">GUIOMAR OLEA</text>
+</svg>
