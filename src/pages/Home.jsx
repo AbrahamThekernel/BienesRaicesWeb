@@ -7,6 +7,7 @@ import { useLang } from '../context/LanguageContext';
 import { articles } from '../data/journal';
 import { getFeatured } from '../data/properties';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { asset } from '../lib/asset';
 
 export default function Home() {
   const { lang, t } = useLang();
@@ -24,9 +25,9 @@ export default function Home() {
     <>
       <section className="home-hero" aria-labelledby="home-title">
         <picture className="home-hero-picture">
-          <source media="(min-width: 901px)" srcSet="/images/hero-panorama.webp" />
+          <source media="(min-width: 901px)" srcSet={asset('/images/hero-panorama.webp')} />
           <img
-            src="/images/hero-cutout.webp"
+            src={asset('/images/hero-cutout.webp')}
             alt={t.home.heroAlt}
             width="1025"
             height="1534"
@@ -59,7 +60,7 @@ export default function Home() {
       <Reveal as="section" className="section container ethos" aria-labelledby="ethos-title">
         <div className="ethos-portrait">
           <img
-            src="/images/portrait.webp"
+            src={asset('/images/portrait.webp')}
             alt={t.home.portraitAlt}
             loading="lazy"
             width="1023"
@@ -102,7 +103,7 @@ export default function Home() {
 
       <Reveal as="section" className="section container lifestyle" aria-labelledby="lifestyle-title">
         <img
-          src="/images/lifestyle-colonial.webp"
+          src={asset('/images/lifestyle-colonial.webp')}
           alt={t.home.lifestyleAlt}
           loading="lazy"
           width="900"

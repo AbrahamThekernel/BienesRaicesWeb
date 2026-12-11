@@ -1,4 +1,6 @@
-const img = (name) => `/images/properties/${name}.webp`;
+import { asset } from '../lib/asset';
+
+const img = (name) => asset(`/images/properties/${name}.webp`);
 
 /**
  * Inventario de demostración inspirado en el sitio público de HOMES by Guiomar.

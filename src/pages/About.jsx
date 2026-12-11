@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal';
 import { useLang } from '../context/LanguageContext';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { asset } from '../lib/asset';
 
 export default function About() {
   const { lang, t } = useLang();
@@ -27,7 +28,7 @@ export default function About() {
         </Reveal>
         <Reveal className="about-portrait" delay={100}>
           <img
-            src="/images/portrait.webp"
+            src={asset('/images/portrait.webp')}
             alt={t.home.portraitAlt}
             width="1023"
             height="1537"

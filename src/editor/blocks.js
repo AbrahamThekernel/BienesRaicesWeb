@@ -1,3 +1,5 @@
+import { asset } from '../lib/asset';
+
 export const blockCategories = [
   { id: 'texto', label: 'Texto' },
   { id: 'medios', label: 'Medios' },
@@ -59,7 +61,7 @@ export const blockDefinitions = [
     icon: 'image',
     html: `<section class="container section hbg-custom-block">
   <figure class="hbg-custom-figure">
-    <img src="/images/lifestyle-patio.webp" alt="Interior de una casa en San Miguel de Allende" width="900" height="700" loading="lazy" />
+    <img src="${asset('/images/lifestyle-patio.webp')}" alt="Interior de una casa en San Miguel de Allende" width="900" height="700" loading="lazy" />
     <figcaption>Una imagen vale más que una descripción.</figcaption>
   </figure>
 </section>`,
@@ -73,9 +75,9 @@ export const blockDefinitions = [
   <p class="eyebrow">Galería</p>
   <h2>Recorrido visual</h2>
   <div class="hbg-custom-gallery">
-    <img src="/images/lifestyle-colonial.webp" alt="Patio colonial" loading="lazy" />
-    <img src="/images/lifestyle-patio.webp" alt="Patio interior" loading="lazy" />
-    <img src="/images/hero-panorama.webp" alt="Vista de San Miguel de Allende" loading="lazy" />
+    <img src="${asset('/images/lifestyle-colonial.webp')}" alt="Patio colonial" loading="lazy" />
+    <img src="${asset('/images/lifestyle-patio.webp')}" alt="Patio interior" loading="lazy" />
+    <img src="${asset('/images/hero-panorama.webp')}" alt="Vista de San Miguel de Allende" loading="lazy" />
   </div>
 </section>`,
   },
@@ -87,7 +89,7 @@ export const blockDefinitions = [
     html: `<section class="container section hbg-custom-block hbg-custom-actions">
   <p class="eyebrow">Siguiente paso</p>
   <h2>Hablemos de tu próxima casa</h2>
-  <a class="solid-link" href="/contacto">Consultar disponibilidad</a>
+  <a class="solid-link" href="${asset('/contacto')}">Consultar disponibilidad</a>
 </section>`,
   },
   {
@@ -99,7 +101,7 @@ export const blockDefinitions = [
   <div class="container">
     <p class="eyebrow">HOMES by Guiomar</p>
     <h2>Encuentra el lugar donde <em>todo encaja</em></h2>
-    <a class="solid-link" href="/contacto">Iniciar una conversación</a>
+    <a class="solid-link" href="${asset('/contacto')}">Iniciar una conversación</a>
   </div>
 </section>`,
   },

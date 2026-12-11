@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useEditor } from '../context/EditorContext';
 import { useLang } from '../context/LanguageContext';
 import { propertyLinks } from '../data/site';
+import { asset } from '../lib/asset';
 import ThemeToggle from './ThemeToggle';
 
 const propertyPaths = ['/propiedades', '/rentas', '/todas-las-casas'];
@@ -72,7 +73,7 @@ export default function Header() {
     >
       <Link className="site-logo" to="/" aria-label={`Guiomar Olea — ${t.nav.home}`}>
         <img
-          src="/branding/guiomar-olea.svg"
+          src={asset('/branding/guiomar-olea.svg')}
           alt="Guiomar Olea"
           width="92"
           height="64"

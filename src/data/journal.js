@@ -1,10 +1,12 @@
+import { asset } from '../lib/asset';
+
 export const articles = [
   {
     slug: 'rooftops-of-centro',
     category: 'notes',
     date: '2025-03-01',
     readTime: 6,
-    image: '/images/journal/rooftops.webp',
+    image: asset('/images/journal/rooftops.webp'),
     title_es: 'Las terrazas y ese rosa tan particular de San Miguel a las seis',
     title_en: 'Rooftops and that particular shade of pink at six in San Miguel',
     excerpt_es:
@@ -33,7 +35,7 @@ export const articles = [
     category: 'guides',
     date: '2025-02-01',
     readTime: 8,
-    image: '/images/journal/foreigner.webp',
+    image: asset('/images/journal/foreigner.webp'),
     title_es: 'Una guía tranquila para comprar en México siendo extranjero',
     title_en: 'A calm guide to buying in Mexico as a foreigner',
     excerpt_es:
@@ -66,7 +68,7 @@ export const articles = [
     category: 'stories',
     date: '2025-01-01',
     readTime: 5,
-    image: '/images/journal/mornings.webp',
+    image: asset('/images/journal/mornings.webp'),
     title_es: 'Cinco mañanas en San Miguel que vendieron una casa',
     title_en: 'Five mornings in San Miguel that sold a house',
     excerpt_es:
@@ -97,7 +99,7 @@ export const articles = [
     category: 'craft',
     date: '2024-12-01',
     readTime: 7,
-    image: '/images/journal/cantera.webp',
+    image: asset('/images/journal/cantera.webp'),
     title_es: 'Cantera, cal y el oficio silencioso de restaurar',
     title_en: 'Quarry stone, lime and the quiet craft of restoration',
     excerpt_es:

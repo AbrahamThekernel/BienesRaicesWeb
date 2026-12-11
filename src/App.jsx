@@ -12,11 +12,13 @@ import Listings from './pages/Listings';
 import NotFound from './pages/NotFound';
 import Property from './pages/Property';
 
+const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+
 export default function App() {
   return (
     <LanguageProvider>
       <ThemeProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={routerBase}>
           <EditorProvider>
             <Routes>
               <Route element={<Layout />}>
