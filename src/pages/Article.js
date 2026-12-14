@@ -1,0 +1,119 @@
+import { createMount, h } from '../lib/ui.js';
+import { getLang, t } from '../lib/i18n.js';
+import { enhance } from '../lib/enhance.js';
+import { href } from '../lib/router.js';
+import { setPageMeta } from '../lib/meta.js';
+import { articles, getArticle } from '../data/journal.js';
+import { formatDate } from '../lib/format.js';
+import ArticleCard from '../components/ArticleCard.js';
+import Reveal from '../components/Reveal.js';
+import { notFoundView } from './NotFound.js';
+
+export function createArticlePage(container, { slug } = {}) {
+  const mount = createMount(container);
+  const article = getArticle(slug);
+
+  if (!article) {
+    const renderNotFound = () => {
+      setPageMeta(t().notFound.title, t().notFound.copy);
+      mount.update(notFoundView());
+    };
+    renderNotFound();
+    return { render: renderNotFound, update: renderNotFound, destroy: () => mount.clear() };
+  }
+
+  function build() {
+    const lang = getLang();
+    const tr = t();
+    const related = articles.filter((item) => item.slug !== article.slug).slice(0, 3);
+    const paragraphs = article[`body_${lang}`];
+    const pullQuote = article[`pullQuote_${lang}`];
+
+    return [
+      h(
+        'article',
+        null,
+        h(
+          'header',
+          { class: 'container article-header' },
+          h(
+            'p',
+            { class: 'eyebrow' },
+            `${tr.categories[article.category]} · ${formatDate(article.date, lang)}`
+          ),
+          h('h1', null, article[`title_${lang}`]),
+          h('p', { class: 'story-lede article-excerpt' }, article[`excerpt_${lang}`]),
+          h(
+            'p',
+            { class: 'article-byline' },
+            `Guiomar Olea · ${tr.article.readTime.replace('{n}', article.readTime)}`
+          )
+        ),
+        h(
+          'div',
+          { class: 'container' },
+          h('img', {
+            class: 'article-cover',
+            src: article.image,
+            alt: article[`title_${lang}`],
+            width: '1600',
+            height: '1000',
+          })
+        ),
+        h(
+          'div',
+          { class: 'container article-body' },
+          paragraphs.map((paragraph, index) =>
+            h(
+              'div',
+              { key: paragraph.slice(0, 32) },
+              h('p', null, paragraph),
+              index === 1 && pullQuote
+                ? h('blockquote', { class: 'article-quote' }, pullQuote)
+                : null
+            )
+          ),
+          h(
+            'a',
+            { class: 'text-link article-back', href: href('/journal') },
+            h('span', { 'aria-hidden': 'true' }, '←'),
+            ' ',
+            tr.article.back
+          )
+        )
+      ),
+
+      h(
+        'section',
+        { class: 'section container', 'aria-labelledby': 'related-stories-title' },
+        Reveal(
+          { className: 'section-heading' },
+          h(
+            'div',
+            null,
+            h('p', { class: 'eyebrow' }, tr.article.related),
+            h('h2', { id: 'related-stories-title' }, tr.article.relatedTitle)
+          )
+        ),
+        h(
+          'div',
+          { class: 'journal-grid' },
+          related.map((item, index) =>
+            Reveal({ key: item.slug, delay: index * 70 }, ArticleCard({ article: item }))
+          )
+        )
+      ),
+    ];
+  }
+
+  function render() {
+    const lang = getLang();
+    setPageMeta(article[`title_${lang}`], article[`excerpt_${lang}`]);
+    mount.update(build());
+    enhance(container);
+  }
+
+  render();
+
+  return { render, update: render, destroy: () => mount.clear() };
+}

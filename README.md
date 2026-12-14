@@ -1,6 +1,6 @@
 # HOMES by Guiomar — demo
 
-Sitio demostrativo inspirado en HOMES by Guiomar (San Miguel de Allende), construido con React 19, Vite y React Router.
+Sitio demostrativo inspirado en HOMES by Guiomar (San Miguel de Allende), construido con JavaScript puro (sin frameworks), Vite y un router propio basado en History API.
 
 ## Desarrollo
 
@@ -37,7 +37,7 @@ El workflow `.github/workflows/deploy.yml` compila el sitio con `npm run build:p
 ### Qué hace la configuración
 
 - `vite.config.js` calcula el `base` de GitHub Pages a partir de `GITHUB_REPOSITORY`. Para un repositorio de usuario (`usuario.github.io`) usa `/`; para un repositorio normal usa `/<repo>/`.
-- React Router usa el mismo `base` mediante `basename`.
+- El router propio (`src/lib/router.js`) usa el mismo `base` y añade el prefijo a los enlaces internos.
 - Las rutas de imágenes, fuentes y logos respetan el `base` con el helper `src/lib/asset.js`.
 - `npm run build:pages` genera `dist/404.html` para que las rutas internas funcionen al recargar o compartir enlaces.
 - Se añade `.nojekyll` para que GitHub Pages no procese el build como Jekyll.
