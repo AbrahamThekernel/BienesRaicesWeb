@@ -320,8 +320,32 @@ html[data-theme='dark'] .newsletter-row input {
   background: var(--field-bg);
 }
 
-html[data-theme='dark'] .form-demo-note {
-  color: var(--muted);
+html[data-theme='dark'] .site-form .solid-link {
+  border-color: rgba(255, 255, 255, 0.07);
+  background: linear-gradient(145deg, #28211d, #14100e);
+  color: var(--ink);
+  box-shadow:
+    7px 7px 16px rgba(0, 0, 0, 0.55),
+    -7px -7px 16px rgba(255, 255, 255, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .site-form .solid-link:hover {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: linear-gradient(145deg, #2b2420, #171311);
+  color: var(--rose);
+  box-shadow:
+    4px 4px 10px rgba(0, 0, 0, 0.5),
+    -4px -4px 10px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme='dark'] .site-form .solid-link:active {
+  background: linear-gradient(145deg, #171311, #28211d);
+  color: var(--rose);
+  box-shadow:
+    inset 4px 4px 10px rgba(0, 0, 0, 0.55),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.04);
 }
 
 /* ——— Tarjetas y textos secundarios ——— */
@@ -346,6 +370,37 @@ html[data-theme='dark'] .article-quote {
 
 html[data-theme='dark'] .definition-list dt {
   color: var(--muted-strong);
+}
+
+/* ——— Contacto ——— */
+
+html[data-theme='dark'] .page-contact .contact-hero-backdrop {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(10, 7, 10, 0.74) 0%,
+      rgba(16, 11, 15, 0.58) 34%,
+      rgba(14, 10, 12, 0.3) 60%,
+      rgba(20, 16, 14, 0) 82%
+    ),
+    var(--contact-bg-url, none);
+}
+
+html[data-theme='dark'] .contact-info {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme='dark'] .contact-form-card {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
 }
 
 /* ——— Mapa ——— */
@@ -503,6 +558,7 @@ html[data-theme='dark'] body.hbg-editing main > [data-editor-block-id]:hover::be
   .site-card-image,
   .inquiry-card,
   .contact-form-card,
+  .contact-info,
   .site-form input,
   .site-form textarea {
     transition: background-color 0.25s ease, color 0.25s ease,

@@ -194,7 +194,13 @@ export function sanitizeBlockHtml(html) {
     });
     if (node.tagName === 'IFRAME') {
       const src = node.getAttribute('src') || '';
-      if (!/^https:\/\/(www\.)?openstreetmap\.org\//i.test(src)) node.remove();
+      if (
+        !/^https:\/\/((www\.)?openstreetmap\.org|(www\.)?google\.com\/maps|(www\.)?maps\.google\.com)\//i.test(
+          src
+        )
+      ) {
+        node.remove();
+      }
     }
   });
   return template.innerHTML;

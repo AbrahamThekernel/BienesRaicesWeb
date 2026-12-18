@@ -516,6 +516,8 @@ address {
   display: block;
   height: clamp(760px, 105svh, 1080px);
   pointer-events: none;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
 }
 
 .home-hero-picture img {
@@ -916,10 +918,6 @@ select {
   color: #d2cbc7;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
-}
-
-.footer-demo {
-  color: #b8aaa5;
 }
 
 /* ——— Introducciones de página ——— */
@@ -1333,6 +1331,38 @@ select {
 .site-form .solid-link {
   justify-self: start;
   margin-top: 0.4rem;
+  border-color: rgba(255, 255, 255, 0.72);
+  background: linear-gradient(145deg, #fcf9f4, #e6dfd5);
+  color: var(--ink);
+  box-shadow:
+    7px 7px 16px rgba(62, 48, 42, 0.18),
+    -7px -7px 16px rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition:
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.site-form .solid-link:hover {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: linear-gradient(145deg, #f8f4ed, #ebe4da);
+  color: var(--rose);
+  box-shadow:
+    4px 4px 10px rgba(62, 48, 42, 0.16),
+    -4px -4px 10px rgba(255, 255, 255, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform: translateY(1px);
+}
+
+.site-form .solid-link:active {
+  background: linear-gradient(145deg, #e8e1d7, #faf6f0);
+  color: var(--rose);
+  box-shadow:
+    inset 4px 4px 10px rgba(62, 48, 42, 0.18),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.78);
+  transform: translateY(2px);
 }
 
 .form-error {
@@ -1341,12 +1371,6 @@ select {
   letter-spacing: 0;
   line-height: 1.4;
   text-transform: none;
-}
-
-.form-demo-note {
-  color: #766b64;
-  font-size: 0.72rem;
-  line-height: 1.5;
 }
 
 .form-success {
@@ -1524,6 +1548,61 @@ select {
   height: 100%;
   border: 0;
   filter: saturate(0.85) contrast(0.98);
+}
+
+.map-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  cursor: default;
+  transition: background 0.2s ease;
+}
+
+.map-zoom-hint {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(25, 18, 15, 0.74);
+  color: #fffaf5;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(20, 12, 10, 0.28);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+body.hbg-map-ctrl .map-shield {
+  pointer-events: none;
+}
+
+body.hbg-map-ctrl .map-zoom-hint {
+  opacity: 0;
+}
+
+.map-frame.is-hinting .map-zoom-hint {
+  background: rgba(127, 81, 66, 0.94);
+  animation: map-hint-pulse 0.42s ease;
+}
+
+@keyframes map-hint-pulse {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-3px) scale(1.04);
+  }
 }
 
 .location-actions {
@@ -1813,6 +1892,61 @@ select {
 
 /* ——— Contacto ——— */
 
+main.page-contact {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--paper);
+}
+
+.page-contact .contact-hero-backdrop {
+  position: fixed;
+  inset: -16vh -2vw;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(24, 15, 24, 0.66) 0%,
+      rgba(36, 22, 30, 0.48) 34%,
+      rgba(34, 22, 26, 0.22) 58%,
+      rgba(250, 247, 241, 0) 80%
+    ),
+    var(--contact-bg-url, none);
+  background-position: center 34%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-picture,
+  .page-contact .contact-hero-backdrop {
+    transform: none !important;
+  }
+}
+
+.page-contact .page-intro {
+  color: #fffdf9;
+}
+
+.page-contact .page-intro .eyebrow {
+  color: #f3c9b8;
+}
+
+.page-contact .page-intro h1 {
+  text-shadow: 0 3px 24px rgba(18, 10, 14, 0.32);
+}
+
+.page-contact .page-intro h1 em {
+  color: #f3c9b8;
+}
+
+.page-contact .page-intro .intro-copy {
+  color: rgba(255, 252, 247, 0.92);
+  text-shadow: 0 2px 16px rgba(18, 10, 14, 0.28);
+}
+
 .contact-grid {
   display: grid;
   grid-template-columns: 1.35fr 0.65fr;
@@ -1825,6 +1959,7 @@ select {
   padding: clamp(1.8rem, 3.5vw, 3.5rem);
   background: var(--surface);
   border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(20, 12, 10, 0.22);
 }
 
 .contact-form-card h2 {
@@ -1833,13 +1968,31 @@ select {
 
 .contact-info {
   display: grid;
+  align-self: start;
   align-content: start;
   gap: 2rem;
+  padding: clamp(1.5rem, 2.6vw, 2.4rem);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.1) 52%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  color: #fffdf9;
+  box-shadow:
+    0 20px 48px rgba(18, 10, 14, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+  text-shadow: 0 1px 12px rgba(18, 10, 14, 0.24);
 }
 
 .contact-info .eyebrow {
   margin-bottom: 0.6rem;
-  color: var(--rose);
+  color: #f3c9b8;
 }
 
 .contact-info address,
@@ -1853,7 +2006,7 @@ select {
 }
 
 .contact-info a:hover {
-  color: var(--rose);
+  color: #f3c9b8;
 }
 
 .contact-map {

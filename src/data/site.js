@@ -1,3 +1,27 @@
+const ADDRESS_QUERY =
+  'Diez de Sollano y Dávalos 19, Zona Centro, San Miguel de Allende, Guanajuato';
+
+/**
+ * URL de inserción de Google Maps (sin API key).
+ * Se usa el embed público de Google Maps para mostrar la ubicación exacta.
+ */
+export function googleMapsEmbed(query, lang = 'es') {
+  const params = new URLSearchParams({
+    q: query,
+    t: '',
+    z: '16',
+    ie: 'UTF8',
+    iwloc: '',
+    output: 'embed',
+    hl: lang === 'en' ? 'en' : 'es',
+  });
+  return `https://maps.google.com/maps?${params.toString()}`;
+}
+
+export function googleMapsLink(query) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
 export const site = {
   name: 'HOMES by Guiomar',
   email: 'guiomar@homesbyguiomar.com',
@@ -11,10 +35,9 @@ export const site = {
     'San Miguel de Allende, Gto.',
   ],
   instagram: 'https://www.instagram.com/homesbyguiomar/',
-  mapEmbed:
-    'https://www.openstreetmap.org/export/embed.html?bbox=-100.7565%2C20.9055%2C-100.7335%2C20.9215&layer=mapnik&marker=20.9135%2C-100.7450',
-  mapsLink:
-    'https://www.google.com/maps/search/?api=1&query=Diez+de+Sollano+y+D%C3%A1valos+19%2C+San+Miguel+de+Allende%2C+Guanajuato',
+  addressQuery: ADDRESS_QUERY,
+  mapEmbed: googleMapsEmbed(ADDRESS_QUERY),
+  mapsLink: googleMapsLink(ADDRESS_QUERY),
 };
 
 export const navLinks = [

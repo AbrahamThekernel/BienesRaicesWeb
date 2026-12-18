@@ -184,8 +184,9 @@ export const ui = {
       successInquiry:
         'Tu consulta sobre {property} quedó registrada en esta demostración.',
       successAgain: 'Enviar otro mensaje',
-      demoNote:
-        'Este formulario forma parte de una demostración y no envía datos a un servidor.',
+    },
+    map: {
+      ctrlZoom: 'Usa Ctrl + rueda del ratón para acercar o alejar',
     },
     journal: {
       eyebrow: 'EL JOURNAL',
@@ -276,7 +277,6 @@ export const ui = {
       contact: 'CONTACTO',
       rights: 'Todos los derechos reservados.',
       locations: 'SAN MIGUEL · QUERÉTARO · GUANAJUATO',
-      demo: 'SITIO DEMOSTRATIVO',
     },
     notFound: {
       eyebrow: '404',
@@ -504,8 +504,9 @@ export const ui = {
       successInquiry:
         'Your inquiry about {property} was recorded in this demo.',
       successAgain: 'Send another message',
-      demoNote:
-        'This form is part of a demo and does not send data to a server.',
+    },
+    map: {
+      ctrlZoom: 'Use Ctrl + mouse wheel to zoom in or out',
     },
     journal: {
       eyebrow: 'THE JOURNAL',
@@ -594,7 +595,6 @@ export const ui = {
       contact: 'CONTACT',
       rights: 'All rights reserved.',
       locations: 'SAN MIGUEL · QUERÉTARO · GUANAJUATO',
-      demo: 'DEMO SITE',
     },
     notFound: {
       eyebrow: '404',

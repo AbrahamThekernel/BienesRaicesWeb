@@ -5,9 +5,10 @@ import { href } from '../lib/router.js';
 import { openLightbox } from '../lib/lightbox.js';
 import { setPageMeta } from '../lib/meta.js';
 import { getProperty, getRelated, properties } from '../data/properties.js';
-import { site } from '../data/site.js';
+import { googleMapsEmbed, googleMapsLink } from '../data/site.js';
 import { factsFor, formatNumber, priceFor, statusLabel } from '../lib/format.js';
 import InquiryForm, { createInquiry } from '../components/InquiryForm.js';
+import MapEmbed from '../components/MapEmbed.js';
 import PhotoCarousel from '../components/PhotoCarousel.js';
 import PropertyCard from '../components/PropertyCard.js';
 import Reveal from '../components/Reveal.js';
@@ -241,22 +242,23 @@ export function createPropertyPage(container, { slug } = {}) {
             h('h2', null, property.location),
             h('p', { class: 'intro-copy' }, property[`neighborhoodNote_${lang}`])
           ),
-          h(
-            'div',
-            { class: 'map-frame' },
-            h('iframe', {
-              title: `${tr.property.neighborhood} — ${property.location}`,
-              src: site.mapEmbed,
-              loading: 'lazy',
-            })
-          ),
+          MapEmbed({
+            title: `${tr.property.neighborhood} — ${property.location}`,
+            src: googleMapsEmbed(`${property.location}, San Miguel de Allende, Guanajuato`, lang),
+            hint: tr.map.ctrlZoom,
+          }),
           h(
             'div',
             { class: 'location-actions' },
             h('p', null, tr.property.mapNote),
             h(
               'a',
-              { class: 'text-link', href: site.mapsLink, target: '_blank', rel: 'noopener noreferrer' },
+              {
+                class: 'text-link',
+                href: googleMapsLink(`${property.location}, San Miguel de Allende, Guanajuato`),
+                target: '_blank',
+                rel: 'noopener noreferrer',
+              },
               tr.actions.howToArrive,
               ' ',
               h('span', { 'aria-hidden': 'true' }, '→')

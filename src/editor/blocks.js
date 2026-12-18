@@ -161,7 +161,10 @@ export const blockDefinitions = [
   <p class="eyebrow">Ubicación</p>
   <h2>San Miguel de Allende</h2>
   <div class="map-frame">
-    <iframe title="Mapa de San Miguel de Allende" src="https://www.openstreetmap.org/export/embed.html?bbox=-100.7565%2C20.9055%2C-100.7335%2C20.9215&amp;layer=mapnik&amp;marker=20.9135%2C-100.7450" loading="lazy"></iframe>
+    <iframe title="Mapa de San Miguel de Allende" src="https://maps.google.com/maps?q=San+Miguel+de+Allende%2C+Guanajuato&amp;t=&amp;z=14&amp;ie=UTF8&amp;iwloc=&amp;output=embed&amp;hl=es" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="map-shield" data-hbg-no-edit="">
+      <span class="map-zoom-hint" role="note">Usa Ctrl + rueda del ratón para acercar o alejar</span>
+    </div>
   </div>
 </section>`,
   },

@@ -53,8 +53,7 @@ export function createFooter(container) {
         'div',
         { class: 'container site-footer-bottom' },
         h('small', null, `© ${new Date().getFullYear()} HOMES by Guiomar. ${t().footer.rights}`),
-        h('span', null, t().footer.locations),
-        h('span', { class: 'footer-demo' }, t().footer.demo)
+        h('span', null, t().footer.locations)
       )
     );
   }

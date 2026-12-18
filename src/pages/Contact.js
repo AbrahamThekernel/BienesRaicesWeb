@@ -1,14 +1,18 @@
 import { createMount, h } from '../lib/ui.js';
 import { getLang, t } from '../lib/i18n.js';
+import { asset } from '../lib/asset.js';
 import { enhance } from '../lib/enhance.js';
 import { setPageMeta } from '../lib/meta.js';
 import { site } from '../data/site.js';
 import InquiryForm, { createInquiry } from '../components/InquiryForm.js';
+import MapEmbed from '../components/MapEmbed.js';
 import Reveal from '../components/Reveal.js';
 
 export function createContactPage(container) {
   const mount = createMount(container);
   const inquiry = createInquiry(null, () => render());
+  container.classList.add('page-contact');
+  container.style.setProperty('--contact-bg-url', `url("${asset('/images/contact-bg.webp')}")`);
 
   function build() {
     const tr = t();
@@ -17,6 +21,11 @@ export function createContactPage(container) {
       h(
         'section',
         { class: 'container page-intro' },
+        h('div', {
+          class: 'contact-hero-backdrop',
+          'aria-hidden': 'true',
+          'data-hbg-no-edit': '',
+        }),
         h('p', { class: 'eyebrow' }, tr.contact.eyebrow),
         h('h1', null, tr.contact.title1, h('em', null, tr.contact.titleEm)),
         h('p', { class: 'intro-copy' }, tr.contact.intro)
@@ -75,11 +84,11 @@ export function createContactPage(container) {
             h('h2', { id: 'visit-title' }, tr.contact.visitTitle),
             h('p', { class: 'intro-copy' }, tr.contact.mapNote)
           ),
-          h(
-            'div',
-            { class: 'map-frame' },
-            h('iframe', { title: tr.contact.visitTitle, src: site.mapEmbed, loading: 'lazy' })
-          ),
+          MapEmbed({
+            title: tr.contact.visitTitle,
+            src: site.mapEmbed,
+            hint: tr.map.ctrlZoom,
+          }),
           h(
             'div',
             { class: 'location-actions' },
@@ -106,5 +115,13 @@ export function createContactPage(container) {
 
   render();
 
-  return { render, update: render, destroy: () => mount.clear() };
+  return {
+    render,
+    update: render,
+    destroy: () => {
+      container.classList.remove('page-contact');
+      container.style.removeProperty('--contact-bg-url');
+      mount.clear();
+    },
+  };
 }

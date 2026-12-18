@@ -144,7 +144,6 @@ export default function InquiryForm({ property = null, state, handlers }) {
       'button',
       { class: 'solid-link', type: 'submit' },
       property ? t().forms.sendInquiry : t().forms.sendMessage
-    ),
-    h('p', { class: 'form-demo-note' }, t().forms.demoNote)
+    )
   );
 }

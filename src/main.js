@@ -5,6 +5,8 @@ import './styles/theme.css';
 import { getRoute, startRouter, subscribeRoute } from './lib/router.js';
 import { subscribeLang, t } from './lib/i18n.js';
 import { subscribeTheme } from './lib/theme.js';
+import { installMapControls } from './lib/maps.js';
+import { installParallax, scheduleParallax } from './lib/parallax.js';
 import { installEditorBehavior } from './editor/behavior.js';
 import {
   getEditorState,
@@ -68,6 +70,8 @@ const footer = createFooter(footerHost);
 const pageBackdrop = createPageBackdrop(backdrop);
 const editorRoot = createEditorRoot(editor);
 
+installMapControls();
+installParallax();
 installEditorBehavior();
 installEditorShortcuts();
 
@@ -109,6 +113,7 @@ function renderRoute() {
 
   header.render();
   syncEditorDom();
+  scheduleParallax();
 
   if (changed) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 }
@@ -121,6 +126,7 @@ subscribeLang(() => {
   footer.render();
   activePage?.update();
   syncEditorDom();
+  scheduleParallax();
 });
 
 subscribeTheme(() => {
