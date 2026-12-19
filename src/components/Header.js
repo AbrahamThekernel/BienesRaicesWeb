@@ -245,20 +245,37 @@ export function createHeader(container) {
             'div',
             { class: 'mobile-panel', id: 'mobile-navigation' },
             h(
+              'button',
+              {
+                type: 'button',
+                class: 'mobile-panel-close',
+                'aria-label': t().nav.closeMenu,
+                'data-hbg-ui': '',
+                onClick: closeMenu,
+              },
+              h('span'),
+              h('span'),
+              h('span')
+            ),
+            h(
               'nav',
               { 'aria-label': t().nav.mainNav },
               navLink('/', t().nav.home, { end: true, onClick: closeMenu }),
               h('p', { class: 'mobile-label' }, t().nav.properties),
-              propertyLinks.map((item) =>
-                h(
-                  'a',
-                  {
-                    key: item.key,
-                    class: 'mobile-sublink',
-                    href: href(item.to),
-                    onClick: closeMenu,
-                  },
-                  t().nav[item.key]
+              h(
+                'div',
+                { class: 'mobile-sublinks' },
+                propertyLinks.map((item) =>
+                  h(
+                    'a',
+                    {
+                      key: item.key,
+                      class: 'mobile-sublink',
+                      href: href(item.to),
+                      onClick: closeMenu,
+                    },
+                    t().nav[item.key]
+                  )
                 )
               ),
               navLink('/journal', t().nav.journal, { onClick: closeMenu }),
