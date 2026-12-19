@@ -8,6 +8,11 @@ import ThemeToggle from './ThemeToggle.js';
 
 const PROPERTY_PATHS = ['/propiedades', '/rentas', '/todas-las-casas'];
 
+function normalizePath(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
 function isActive(pathname, to, end = false) {
   if (end) return pathname === to;
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -16,6 +21,67 @@ function isActive(pathname, to, end = false) {
 export function createHeader(container) {
   const mount = createMount(container);
   let open = false;
+  let indicatorFrame = 0;
+  let indicatorReady = false;
+  let observedNav = null;
+  const resizeObserver =
+    typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => scheduleIndicator());
+
+  function positionIndicator() {
+    indicatorFrame = 0;
+    const header = container.querySelector('.site-header');
+    const nav = header?.querySelector('.site-nav');
+    const indicator = header?.querySelector('.site-nav-indicator');
+    if (!nav || !indicator) return;
+
+    const activeLink = nav.querySelector(
+      ':scope > a.is-current, :scope > .site-nav-dropdown > a.is-current'
+    );
+    const navStyle = window.getComputedStyle(nav);
+    if (
+      !activeLink ||
+      navStyle.display === 'none' ||
+      navStyle.visibility === 'hidden' ||
+      nav.getBoundingClientRect().width === 0
+    ) {
+      indicator.classList.remove('is-visible');
+      return;
+    }
+
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (!linkRect.width) {
+      indicator.classList.remove('is-visible');
+      return;
+    }
+
+    if (!indicatorReady) indicator.style.transition = 'none';
+    indicator.style.width = `${linkRect.width}px`;
+    indicator.style.transform = `translate3d(${linkRect.left - navRect.left}px, 0, 0)`;
+    indicator.style.bottom = `${Math.max(0, navRect.bottom - linkRect.bottom)}px`;
+    indicator.classList.add('is-visible');
+
+    if (!indicatorReady) {
+      indicatorReady = true;
+      window.requestAnimationFrame(() => {
+        indicator.style.transition = '';
+      });
+    }
+  }
+
+  function scheduleIndicator() {
+    if (indicatorFrame) return;
+    indicatorFrame = window.requestAnimationFrame(positionIndicator);
+  }
+
+  function observeNav() {
+    if (!resizeObserver) return;
+    const nav = container.querySelector('.site-nav');
+    if (nav === observedNav) return;
+    if (observedNav) resizeObserver.unobserve(observedNav);
+    observedNav = nav;
+    if (nav) resizeObserver.observe(nav);
+  }
 
   const closeMenu = () => {
     if (!open) return;
@@ -66,7 +132,7 @@ export function createHeader(container) {
 
   const navLink = (to, label, { end = false, className = '', onClick } = {}) => {
     const route = getRoute();
-    const active = isActive(route.pathname, to, end);
+    const active = isActive(normalizePath(route.pathname), to, end);
     return h(
       'a',
       {
@@ -81,9 +147,10 @@ export function createHeader(container) {
 
   function build() {
     const route = getRoute();
+    const pathname = normalizePath(route.pathname);
     const editor = getEditorState();
-    const isHome = route.pathname === '/';
-    const propertiesActive = PROPERTY_PATHS.some((path) => route.pathname.startsWith(path));
+    const isHome = pathname === '/';
+    const propertiesActive = PROPERTY_PATHS.some((path) => isActive(pathname, path));
     const isPreview = new URLSearchParams(route.search).has('hbg_preview');
 
     return h(
@@ -134,7 +201,8 @@ export function createHeader(container) {
         ),
         navLink('/journal', t().nav.journal),
         navLink('/conoceme', t().nav.about),
-        navLink('/contacto', t().nav.contact)
+        navLink('/contacto', t().nav.contact),
+        h('span', { class: 'site-nav-indicator', 'aria-hidden': 'true' })
       ),
       h(
         'div',
@@ -234,12 +302,17 @@ export function createHeader(container) {
     mount.update(build());
     const header = container.querySelector('.site-header');
     if (header) header.classList.toggle('is-menu-open', open);
+    observeNav();
+    scheduleIndicator();
   }
 
   const onKeyDown = (event) => {
     if (event.key === 'Escape' && open) closeMenu();
   };
+  const onResize = () => scheduleIndicator();
   document.addEventListener('keydown', onKeyDown);
+  window.addEventListener('resize', onResize);
+  document.fonts?.ready?.then(scheduleIndicator);
 
   render();
 
@@ -248,6 +321,9 @@ export function createHeader(container) {
     closeMenu,
     destroy() {
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      if (indicatorFrame) window.cancelAnimationFrame(indicatorFrame);
+      resizeObserver?.disconnect();
       document.body.style.overflow = '';
       mount.clear();
     },

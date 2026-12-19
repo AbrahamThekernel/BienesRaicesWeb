@@ -221,6 +221,14 @@ function removeProp(node, key) {
     if (key === 'value') node.value = '';
     return;
   }
+  if (key === 'html') {
+    node.innerHTML = '';
+    return;
+  }
+  if (key === 'text') {
+    node.textContent = '';
+    return;
+  }
   const attribute = ATTRIBUTE_NAMES[key] || key;
   node.removeAttribute(attribute);
 }
@@ -260,6 +268,10 @@ function setProp(node, key, value, isSvg) {
   node.setAttribute(attribute, String(value));
 }
 
+function hasManagedContent(props) {
+  return props?.html !== undefined || props?.text !== undefined;
+}
+
 function create(vnode, isSvg = false) {
   if (typeof vnode === 'string') return document.createTextNode(vnode);
 
@@ -272,7 +284,9 @@ function create(vnode, isSvg = false) {
   node.__hbgSvg = svg;
 
   applyProps(node, null, vnode.props, svg);
-  vnode.children.forEach((child) => node.appendChild(create(child, svg)));
+  if (!hasManagedContent(vnode.props)) {
+    vnode.children.forEach((child) => node.appendChild(create(child, svg)));
+  }
   applyValue(node, vnode.props);
 
   return node;
@@ -286,8 +300,13 @@ function patch(node, oldVNode, newVNode, isSvg) {
   }
 
   const svg = isSvg || newVNode.type === 'svg';
+  const managed = hasManagedContent(newVNode.props);
   applyProps(node, oldVNode.props, newVNode.props, svg);
-  patchChildren(node, oldVNode.children, newVNode.children, svg);
+  // Los nodos con `html`/`text` gestionan sus propios hijos; no deben
+  // borrarse al parchear (por ejemplo, los SVG de los iconos del editor).
+  if (!managed) {
+    patchChildren(node, oldVNode.children, newVNode.children, svg);
+  }
   applyValue(node, newVNode.props, oldVNode.props);
   node.__hbgVNode = newVNode;
   node.__hbgSvg = svg;

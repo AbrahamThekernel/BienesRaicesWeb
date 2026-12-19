@@ -45,3 +45,12 @@ export function subscribeLang(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORAGE_KEY) return;
+  const next = event.newValue === 'en' ? 'en' : 'es';
+  if (next === lang) return;
+  lang = next;
+  applyDocumentLang();
+  listeners.forEach((listener) => listener(lang));
+});
