@@ -530,7 +530,7 @@ address {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  padding-left: 0.2rem;
+  padding-left: calc(0.2rem + 8px);
   border-left: 2px solid #a47e1b;
 }
 
