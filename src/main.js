@@ -131,6 +131,7 @@ subscribeLang(() => {
 
 subscribeTheme(() => {
   header.render();
+  syncEditorDom();
 });
 
 let lastEnabled = getEditorState().enabled;

@@ -97,6 +97,21 @@ function compatible(oldVNode, newVNode) {
   return isVNode(oldVNode) && isVNode(newVNode) && oldVNode.type === newVNode.type;
 }
 
+function nodeMatchesVNode(node, vnode) {
+  if (!node) return false;
+  if (typeof vnode === 'string') return node.nodeType === 3;
+  if (!isVNode(vnode) || node.nodeType !== 1) return false;
+  if (node.namespaceURI === SVG_NS) {
+    return (node.localName || node.tagName) === vnode.type;
+  }
+  return node.tagName.toLowerCase() === String(vnode.type).toLowerCase();
+}
+
+function childrenMatchDom(parent, children) {
+  if (!parent || parent.childNodes.length !== children.length) return false;
+  return children.every((vnode, index) => nodeMatchesVNode(parent.childNodes[index], vnode));
+}
+
 function setEventListener(node, name, handler, previous, capture = false) {
   const key = `${name}${capture ? 'Capture' : ''}`;
   node.__hbgListeners = node.__hbgListeners || {};
@@ -314,13 +329,19 @@ function patch(node, oldVNode, newVNode, isSvg) {
 }
 
 function patchChildren(parent, oldChildren, newChildren, isSvg) {
-  const oldNodes = Array.from(parent.childNodes);
-  const records = oldChildren.map((vnode, index) => ({
-    vnode,
-    node: oldNodes[index],
-    used: false,
-    keyed: isKeyed(vnode),
-  }));
+  // El editor puede reemplazar `innerHTML` o añadir bloques fuera del árbol
+  // virtual. Si el DOM ya no coincide con los hijos anteriores, se reconstruyen
+  // los hijos en lugar de emparejar nodos por índice y romper el render.
+  const aligned = childrenMatchDom(parent, oldChildren);
+  const oldNodes = aligned ? Array.from(parent.childNodes) : [];
+  const records = aligned
+    ? oldChildren.map((vnode, index) => ({
+        vnode,
+        node: oldNodes[index],
+        used: false,
+        keyed: isKeyed(vnode),
+      }))
+    : [];
 
   const nextNodes = [];
 
