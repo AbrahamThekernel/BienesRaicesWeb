@@ -308,7 +308,7 @@ export function readBlockOrder() {
 
 function applyOrder(main, page) {
   const blocks = Array.from(main.children).filter((block) => block.dataset.editorBlockId);
-  if (!page.order?.length) {
+  if (!page?.order?.length) {
     blocks.forEach((block) => block.style.removeProperty('order'));
     main.classList.remove('hbg-reordered');
     return;
@@ -414,7 +414,7 @@ export function applyPageToDom(store, pathname, lang) {
     }
   });
 
-  if (page) applyOrder(main, page);
+  applyOrder(main, page);
 
   if (selectedId) {
     main

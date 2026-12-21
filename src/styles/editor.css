@@ -43,7 +43,7 @@ main.hbg-reordered {
   flex-direction: column;
 }
 
-main.hbg-reordered > * {
+main.hbg-reordered > *:not(.container) {
   width: 100%;
 }
 
