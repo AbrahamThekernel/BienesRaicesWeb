@@ -208,7 +208,12 @@ export function createHeader(container) {
         'div',
         { class: 'site-header-actions' },
         localeSwitch(),
-        h('a', { class: 'header-inquire', href: href('/contacto') }, t().nav.inquire),
+        h(
+          'a',
+          { class: 'header-inquire', href: href('/contacto') },
+          h('span', { class: 'header-inquire-label' }, t().nav.inquire),
+          h('span', { class: 'header-inquire-arrow', 'aria-hidden': 'true' }, '→')
+        ),
         isPreview ? null : ThemeToggle(),
         isPreview
           ? null
