@@ -80,7 +80,6 @@ html[data-theme='dark'] .mobile-editor-button {
 }
 
 html[data-theme='dark'] .outline-link:hover,
-html[data-theme='dark'] .header-inquire:hover,
 html[data-theme='dark'] .filter-toggle:hover,
 html[data-theme='dark'] .filter-toggle[aria-expanded='true'] {
   color: var(--paper);

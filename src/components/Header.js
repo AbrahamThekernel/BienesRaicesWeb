@@ -7,6 +7,30 @@ import { asset } from '../lib/asset.js';
 import ThemeToggle from './ThemeToggle.js';
 
 const PROPERTY_PATHS = ['/propiedades', '/rentas', '/todas-las-casas'];
+const PROPERTY_SECTION_KEY = 'hbg-property-section';
+const PROPERTY_KEY_BY_PATH = {
+  '/propiedades': 'featured',
+  '/rentas': 'rentals',
+  '/todas-las-casas': 'allHomes',
+};
+const PROPERTY_KEYS = ['featured', 'rentals', 'allHomes'];
+
+function readPropertySection() {
+  try {
+    const value = window.localStorage.getItem(PROPERTY_SECTION_KEY);
+    return PROPERTY_KEYS.includes(value) ? value : '';
+  } catch {
+    return '';
+  }
+}
+
+function writePropertySection(key) {
+  try {
+    window.localStorage.setItem(PROPERTY_SECTION_KEY, key);
+  } catch {
+    /* almacenamiento no disponible */
+  }
+}
 
 function normalizePath(pathname) {
   if (!pathname || pathname === '/') return '/';
@@ -152,6 +176,10 @@ export function createHeader(container) {
     const isHome = pathname === '/';
     const propertiesActive = PROPERTY_PATHS.some((path) => isActive(pathname, path));
     const isPreview = new URLSearchParams(route.search).has('hbg_preview');
+    const routePropertyKey = PROPERTY_KEY_BY_PATH[pathname];
+    if (routePropertyKey) writePropertySection(routePropertyKey);
+    const propertySectionKey = routePropertyKey || readPropertySection() || 'properties';
+    const propertyLabel = t().nav[propertySectionKey] || t().nav.properties;
 
     return h(
       'header',
@@ -186,8 +214,9 @@ export function createHeader(container) {
               href: href('/propiedades'),
               class: propertiesActive ? 'is-current' : '',
               'aria-haspopup': 'true',
+              'data-hbg-dynamic': '',
             },
-            t().nav.properties,
+            propertyLabel,
             ' ',
             h('span', { 'aria-hidden': 'true' }, '⌄')
           ),
@@ -210,7 +239,7 @@ export function createHeader(container) {
         localeSwitch(),
         h(
           'a',
-          { class: 'header-inquire', href: href('/contacto') },
+          { class: 'header-inquire', href: href('/contacto'), 'data-hbg-no-edit': '' },
           h('span', { class: 'header-inquire-label' }, t().nav.inquire),
           h('span', { class: 'header-inquire-arrow', 'aria-hidden': 'true' }, '→')
         ),
@@ -239,6 +268,7 @@ export function createHeader(container) {
           'aria-expanded': open ? 'true' : 'false',
           'aria-controls': 'mobile-navigation',
           'aria-label': open ? t().nav.closeMenu : t().nav.openMenu,
+          'data-hbg-no-edit': '',
           onClick: () => setMenuOpen(!open),
         },
         h('span'),
@@ -266,7 +296,7 @@ export function createHeader(container) {
               'nav',
               { 'aria-label': t().nav.mainNav },
               navLink('/', t().nav.home, { end: true, onClick: closeMenu }),
-              h('p', { class: 'mobile-label' }, t().nav.properties),
+              h('p', { class: 'mobile-label', 'data-hbg-dynamic': '' }, propertyLabel),
               h(
                 'div',
                 { class: 'mobile-sublinks' },

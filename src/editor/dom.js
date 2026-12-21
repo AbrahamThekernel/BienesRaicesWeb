@@ -129,6 +129,7 @@ function applyTextMap(root, map, blockId, { skipFocused = true } = {}) {
     const node = nodes[Number(index)];
     if (!node) return;
     if (skipFocused && (node === document.activeElement || node.contains(document.activeElement))) return;
+    if (node.hasAttribute('data-hbg-dynamic')) return;
     if (node.innerHTML !== html) node.innerHTML = html;
   });
 }
@@ -153,7 +154,9 @@ export function getBlockElement(id) {
 export function getEditableTarget(target) {
   if (!(target instanceof Element)) return null;
   const candidate = target.closest(EDITABLE_SELECTOR);
-  return candidate && isAllowedTextElement(candidate) ? candidate : null;
+  return candidate && isAllowedTextElement(candidate) && !candidate.closest('[data-hbg-dynamic]')
+    ? candidate
+    : null;
 }
 
 export function getBlockLabel(element) {
