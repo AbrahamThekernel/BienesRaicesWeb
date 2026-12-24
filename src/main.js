@@ -5,7 +5,7 @@ import './styles/theme.css';
 import { getRoute, startRouter, subscribeRoute } from './lib/router.js';
 import { subscribeLang, t } from './lib/i18n.js';
 import { subscribeTheme } from './lib/theme.js';
-import { installMapControls } from './lib/maps.js';
+import { enhanceMaps, installMapControls } from './lib/maps.js';
 import { installParallax, scheduleParallax } from './lib/parallax.js';
 import { installEditorBehavior } from './editor/behavior.js';
 import {
@@ -109,6 +109,7 @@ function renderRoute() {
 
   activePage?.destroy();
   activePage = createPage(pathname);
+  enhanceMaps(document);
   currentPath = pathname;
 
   header.render();

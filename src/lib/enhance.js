@@ -1,4 +1,5 @@
 import { openLightbox } from './lightbox.js';
+import { enhanceMaps } from './maps.js';
 
 /* Mejoras progresivas sobre el HTML renderizado:
    - animaciones de aparición con IntersectionObserver
@@ -159,4 +160,5 @@ function enhanceCarousels(root) {
 export function enhance(root = document) {
   enhanceReveals(root);
   enhanceCarousels(root);
+  enhanceMaps(root);
 }

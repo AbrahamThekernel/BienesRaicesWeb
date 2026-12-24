@@ -17,4 +17,13 @@ export default defineConfig({
     port: 5173,
     open: false,
   },
+  optimizeDeps: {
+    // MapLibre crea su Web Worker con `new URL(..., import.meta.url)`; si Vite
+    // preempaqueta la librería, la URL del worker apunta a una ruta que el
+    // servidor de desarrollo no sirve y el mapa nunca carga las teselas.
+    exclude: ['maplibre-gl'],
+  },
+  worker: {
+    format: 'es',
+  },
 });

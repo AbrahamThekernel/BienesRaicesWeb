@@ -1,23 +1,14 @@
 const ADDRESS_QUERY =
   'Diez de Sollano y Dávalos 19, Zona Centro, San Miguel de Allende, Guanajuato';
 
-/**
- * URL de inserción de Google Maps (sin API key).
- * Se usa el embed público de Google Maps para mostrar la ubicación exacta.
- */
-export function googleMapsEmbed(query, lang = 'es') {
-  const params = new URLSearchParams({
-    q: query,
-    t: '',
-    z: '16',
-    ie: 'UTF8',
-    iwloc: '',
-    output: 'embed',
-    hl: lang === 'en' ? 'en' : 'es',
-  });
-  return `https://maps.google.com/maps?${params.toString()}`;
-}
+/** Coordenadas de la oficina en Diez de Sollano y Dávalos 19, Zona Centro. */
+export const OFFICE_COORDS = {
+  lng: -100.7429312,
+  lat: 20.9131523,
+  zoom: 16.15,
+};
 
+/** Enlace externo para abrir la ruta en Google Maps («Cómo llegar»). */
 export function googleMapsLink(query) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
@@ -36,7 +27,7 @@ export const site = {
   ],
   instagram: 'https://www.instagram.com/homesbyguiomar/',
   addressQuery: ADDRESS_QUERY,
-  mapEmbed: googleMapsEmbed(ADDRESS_QUERY),
+  coords: OFFICE_COORDS,
   mapsLink: googleMapsLink(ADDRESS_QUERY),
 };
 

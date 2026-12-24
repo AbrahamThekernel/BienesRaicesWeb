@@ -5,7 +5,8 @@ import { href } from '../lib/router.js';
 import { openLightbox } from '../lib/lightbox.js';
 import { setPageMeta } from '../lib/meta.js';
 import { getProperty, getRelated, properties } from '../data/properties.js';
-import { googleMapsEmbed, googleMapsLink } from '../data/site.js';
+import { googleMapsLink } from '../data/site.js';
+import { coordsForLocation } from '../data/locations.js';
 import { factsFor, formatNumber, priceFor, statusLabel } from '../lib/format.js';
 import InquiryForm, { createInquiry } from '../components/InquiryForm.js';
 import MapEmbed from '../components/MapEmbed.js';
@@ -241,12 +242,30 @@ export function createPropertyPage(container, { slug } = {}) {
             h('p', { class: 'eyebrow' }, tr.property.neighborhood),
             h('h2', null, property.location),
             h('p', { class: 'intro-copy' }, property[`neighborhoodNote_${lang}`])
-          ),
-          MapEmbed({
-            title: `${tr.property.neighborhood} — ${property.location}`,
-            src: googleMapsEmbed(`${property.location}, San Miguel de Allende, Guanajuato`, lang),
+          )
+        ),
+        MapEmbed({
+          title: `${tr.property.neighborhood} — ${property.location}`,
+          lng: coordsForLocation(property.location).lng,
+          lat: coordsForLocation(property.location).lat,
+          zoom: coordsForLocation(property.location).zoom,
+          markerImage: property.cover,
+          markerAlt: property.name,
+          card: {
+            eyebrow: tr.property.neighborhood,
+            title: property.name,
+            address: [`${property.location}, San Miguel de Allende, Guanajuato`],
+          },
+          labels: {
+            marker: tr.map.viewLocation,
+            close: tr.actions.close,
             hint: tr.map.ctrlZoom,
-          }),
+            cardLabel: tr.map.viewLocation,
+          },
+        }),
+        h(
+          'div',
+          { class: 'container' },
           h(
             'div',
             { class: 'location-actions' },

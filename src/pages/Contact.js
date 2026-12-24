@@ -83,12 +83,33 @@ export function createContactPage(container) {
             h('p', { class: 'eyebrow' }, tr.contact.visit),
             h('h2', { id: 'visit-title' }, tr.contact.visitTitle),
             h('p', { class: 'intro-copy' }, tr.contact.mapNote)
-          ),
-          MapEmbed({
-            title: tr.contact.visitTitle,
-            src: site.mapEmbed,
+          )
+        ),
+        MapEmbed({
+          title: tr.contact.visitTitle,
+          className: 'contact-map-frame',
+          lng: site.coords.lng,
+          lat: site.coords.lat,
+          zoom: site.coords.zoom,
+          markerImage: asset('/images/contact-bg.webp'),
+          markerAlt: tr.contact.office,
+          card: {
+            eyebrow: tr.contact.office,
+            title: site.name,
+            address: site.address,
+            hoursLabel: tr.contact.hours,
+            hours: `${tr.contact.schedule} · ${tr.contact.hoursValue}`,
+          },
+          labels: {
+            marker: tr.map.showCard,
+            close: tr.actions.close,
             hint: tr.map.ctrlZoom,
-          }),
+            cardLabel: tr.map.cardLabel,
+          },
+        }),
+        h(
+          'div',
+          { class: 'container' },
           h(
             'div',
             { class: 'location-actions' },

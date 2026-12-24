@@ -187,6 +187,9 @@ export const ui = {
     },
     map: {
       ctrlZoom: 'Usa Ctrl + rueda del ratón para acercar o alejar',
+      showCard: 'Ver dirección y horario',
+      viewLocation: 'Ver ubicación',
+      cardLabel: 'Dirección y horario',
     },
     journal: {
       eyebrow: 'EL JOURNAL',
@@ -507,6 +510,9 @@ export const ui = {
     },
     map: {
       ctrlZoom: 'Use Ctrl + mouse wheel to zoom in or out',
+      showCard: 'View address and hours',
+      viewLocation: 'View location',
+      cardLabel: 'Address and hours',
     },
     journal: {
       eyebrow: 'THE JOURNAL',

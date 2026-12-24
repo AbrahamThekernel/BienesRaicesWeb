@@ -406,11 +406,56 @@ html[data-theme='dark'] .contact-form-card {
 
 html[data-theme='dark'] .map-frame {
   border-color: var(--line);
-  background: #1b1614;
+  background: #1b1613;
 }
 
 html[data-theme='dark'] .map-frame iframe {
   filter: invert(0.92) hue-rotate(180deg) saturate(0.72);
+}
+
+html[data-theme='dark'] .hbg-map {
+  --map-marker-border: #f4ece6;
+  --map-marker-ring: #d9b86a;
+  --map-marker-stem-a: #d9b86a;
+  --map-marker-stem-b: #d9a88f;
+  --map-hint-bg: rgba(12, 9, 8, 0.8);
+  background: #1b1613;
+}
+
+html[data-theme='dark'] .hbg-map-fallback {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(217, 168, 143, 0.12), transparent 46%),
+    linear-gradient(135deg, #241e1a, #1b1613);
+}
+
+html[data-theme='dark'] .hbg-map-marker__shadow {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .hbg-map-marker__photo {
+  background: #352c27;
+  box-shadow:
+    0 0 0 2px var(--map-marker-ring),
+    0 12px 26px rgba(0, 0, 0, 0.55),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .hbg-map-marker:hover .hbg-map-marker__photo,
+html[data-theme='dark'] .hbg-map-marker:focus-visible .hbg-map-marker__photo,
+html[data-theme='dark'] .hbg-map-marker.is-active .hbg-map-marker__photo {
+  box-shadow:
+    0 0 0 3px var(--map-marker-ring),
+    0 16px 30px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .hbg-map-card {
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.55),
+    0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='dark'] .hbg-map-card__close:hover {
+  background: rgba(217, 168, 143, 0.14);
 }
 
 /* ——— Footer ——— */
