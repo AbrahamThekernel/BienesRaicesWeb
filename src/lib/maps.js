@@ -613,6 +613,60 @@ function updateMarker(instance, config) {
   }
 }
 
+const RIGHT_CARD_MIN_WIDTH = 720;
+
+function rightCardEnabled(frame) {
+  return frame.clientWidth >= RIGHT_CARD_MIN_WIDTH;
+}
+
+function buildPopup(instance) {
+  const right = rightCardEnabled(instance.frame);
+  return new maplibregl.Popup({
+    closeButton: false,
+    closeOnClick: false,
+    closeOnMove: false,
+    focusAfterOpen: false,
+    maxWidth: '400px',
+    className: 'hbg-map-popup',
+    ...(right
+      ? {
+          // La tarjeta queda a la derecha del punto circular, con la punta
+          // apuntando al centro de la foto y separada del anillo dorado.
+          anchor: 'left',
+          offset: [53, -52],
+        }
+      : {
+          offset: {
+            top: [0, 8],
+            bottom: [0, -112],
+            left: [12, 0],
+            right: [-12, 0],
+            center: [0, 0],
+          },
+        }),
+  });
+}
+
+/**
+ * Deja el marcador en su altura ideal según el diseño de la tarjeta: a la
+ * derecha del punto en escritorio (punto centrado) y por encima del centro en
+ * pantallas estrechas, para que la tarjeta inferior quepa dentro del mapa.
+ */
+function positionMarker(instance, { preserveX = false } = {}) {
+  const { frame, map, config } = instance;
+  if (!map || !frame) return;
+  const width = frame.clientWidth;
+  const height = frame.clientHeight;
+  if (!width || !height) return;
+  const point = map.project([config.lng, config.lat]);
+  const right = rightCardEnabled(frame);
+  const extraDown = right && height < 430 ? Math.round((430 - height) * 0.25) : 0;
+  const targetX = preserveX ? point.x : width / 2;
+  const targetY = right ? height / 2 + extraDown : height / 2 - Math.max(64, height * 0.12);
+  const center = map.unproject([point.x + width / 2 - targetX, point.y + height / 2 - targetY]);
+  map.jumpTo({ center });
+}
+
 function initMap(frame, config) {
   installThemeHook();
 
@@ -629,6 +683,7 @@ function initMap(frame, config) {
     dropTimer: 0,
     observer: null,
     onKeyDown: null,
+    layoutRight: rightCardEnabled(frame),
     update(next) {
       instance.config = next;
       frame.setAttribute('aria-label', next.mapLabel || next.markerAlt || '');
@@ -641,6 +696,14 @@ function initMap(frame, config) {
       if (!instance.map || !instance.markerEl || instance.cardOpen) return;
       const current = instance.config;
       const cardEl = buildCard(instance, current);
+      if (instance.popup) {
+        try {
+          instance.popup.remove();
+        } catch (error) {
+          /* sin tarjeta previa */
+        }
+      }
+      instance.popup = buildPopup(instance);
       instance.popup
         .setLngLat([current.lng, current.lat])
         .setDOMContent(cardEl)
@@ -659,6 +722,7 @@ function initMap(frame, config) {
       } catch (error) {
         /* ya estaba cerrado */
       }
+      instance.popup = null;
       frame.classList.remove('has-card-open');
       instance.markerEl?.setAttribute('aria-expanded', 'false');
       instance.markerEl?.classList.remove('is-active');
@@ -720,22 +784,6 @@ function initMap(frame, config) {
       .addTo(map);
     instance.marker = marker;
 
-    instance.popup = new maplibregl.Popup({
-      closeButton: false,
-      closeOnClick: false,
-      closeOnMove: false,
-      focusAfterOpen: false,
-      maxWidth: '320px',
-      className: 'hbg-map-popup',
-      offset: {
-        top: [0, 14],
-        bottom: [0, -100],
-        left: [14, 0],
-        right: [-14, 0],
-        center: [0, 0],
-      },
-    });
-
     markerEl.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -754,22 +802,27 @@ function initMap(frame, config) {
       instance.hintEl = hintEl;
     }
 
-    // Coloca el marcador ligeramente por encima del centro para dejar aire
-    // debajo y que la tarjeta de dirección y horarios no se recorte.
-    const shiftMarker = () => {
-      const height = frame.clientHeight;
-      const width = frame.clientWidth;
-      if (!height || !width) return;
-      const dy = Math.round(Math.max(64, height * 0.12));
-      const center = map.unproject([width / 2, height / 2 + dy]);
-      map.jumpTo({ center });
-    };
-    map.once('load', shiftMarker);
+    map.once('load', () => positionMarker(instance));
 
     // Si el marco cambia de tamaño (por ejemplo al salir del editor), el mapa
-    // se recalcula y la tarjeta abierta sigue anclada al marcador.
+    // se recalcula, se recoloca el marcador y la tarjeta mantiene su anclaje.
     if ('ResizeObserver' in window) {
-      instance.observer = new ResizeObserver(() => map.resize());
+      instance.observer = new ResizeObserver(() => {
+        map.resize();
+        const nextRight = rightCardEnabled(frame);
+        if (nextRight !== instance.layoutRight) {
+          instance.layoutRight = nextRight;
+          positionMarker(instance, { preserveX: true });
+          if (instance.cardOpen) {
+            const current = instance.config;
+            instance.popup?.remove();
+            instance.popup = buildPopup(instance)
+              .setLngLat([current.lng, current.lat])
+              .setDOMContent(buildCard(instance, current))
+              .addTo(map);
+          }
+        }
+      });
       instance.observer.observe(frame);
     }
 
