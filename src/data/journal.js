@@ -127,6 +127,7 @@ export const articles = [
   },
 ];
 
+/** Busca un artículo del journal por su `slug`. */
 export const getArticle = (slug) => articles.find((article) => article.slug === slug);
 
 export const featureArticle = articles[0];

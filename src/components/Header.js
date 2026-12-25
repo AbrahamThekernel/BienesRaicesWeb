@@ -15,6 +15,7 @@ const PROPERTY_KEY_BY_PATH = {
 };
 const PROPERTY_KEYS = ['featured', 'rentals', 'allHomes'];
 
+/** Lee la última sección de propiedades visitada desde localStorage. */
 function readPropertySection() {
   try {
     const value = window.localStorage.getItem(PROPERTY_SECTION_KEY);
@@ -24,6 +25,7 @@ function readPropertySection() {
   }
 }
 
+/** Guarda en localStorage la sección de propiedades activa. */
 function writePropertySection(key) {
   try {
     window.localStorage.setItem(PROPERTY_SECTION_KEY, key);
@@ -32,16 +34,25 @@ function writePropertySection(key) {
   }
 }
 
+/** Normaliza la ruta eliminando barras finales sobrantes. */
 function normalizePath(pathname) {
   if (!pathname || pathname === '/') return '/';
   return pathname.replace(/\/+$/, '') || '/';
 }
 
+/** Indica si un enlace corresponde a la ruta actual (exacta o por prefijo). */
 function isActive(pathname, to, end = false) {
   if (end) return pathname === to;
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
+/**
+ * Crea el encabezado del sitio con navegación, selector de idioma, cambio de
+ * tema, botón del editor y menú móvil; gestiona el indicador animado de la
+ * ruta activa.
+ * @param {Element} container Contenedor donde se renderiza el header.
+ * @returns {object} API con render, closeMenu y destroy.
+ */
 export function createHeader(container) {
   const mount = createMount(container);
   let open = false;
@@ -51,6 +62,7 @@ export function createHeader(container) {
   const resizeObserver =
     typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => scheduleIndicator());
 
+  /** Coloca el indicador deslizante debajo del enlace activo de la navegación. */
   function positionIndicator() {
     indicatorFrame = 0;
     const header = container.querySelector('.site-header');
@@ -93,11 +105,13 @@ export function createHeader(container) {
     }
   }
 
+  /** Programa en el siguiente frame el reposicionamiento del indicador. */
   function scheduleIndicator() {
     if (indicatorFrame) return;
     indicatorFrame = window.requestAnimationFrame(positionIndicator);
   }
 
+  /** Observa cambios de tamaño de la navegación para recalcular el indicador. */
   function observeNav() {
     if (!resizeObserver) return;
     const nav = container.querySelector('.site-nav');
@@ -107,6 +121,7 @@ export function createHeader(container) {
     if (nav) resizeObserver.observe(nav);
   }
 
+  /** Cierra el menú móvil y restaura el desplazamiento de la página. */
   const closeMenu = () => {
     if (!open) return;
     open = false;
@@ -114,12 +129,14 @@ export function createHeader(container) {
     render();
   };
 
+  /** Abre o cierra el menú móvil bloqueando o liberando el scroll del body. */
   const setMenuOpen = (value) => {
     open = value;
     document.body.style.overflow = open ? 'hidden' : '';
     render();
   };
 
+  /** Genera el conmutador de idioma EN/ES con el estado activo actual. */
   const localeSwitch = (className = '') =>
     h(
       'div',
@@ -154,6 +171,7 @@ export function createHeader(container) {
       )
     );
 
+  /** Crea un enlace de navegación marcado como activo según la ruta actual. */
   const navLink = (to, label, { end = false, className = '', onClick } = {}) => {
     const route = getRoute();
     const active = isActive(normalizePath(route.pathname), to, end);
@@ -169,6 +187,7 @@ export function createHeader(container) {
     );
   };
 
+  /** Construye el nodo completo del encabezado según ruta, idioma y estado del menú. */
   function build() {
     const route = getRoute();
     const pathname = normalizePath(route.pathname);
@@ -350,6 +369,7 @@ export function createHeader(container) {
     );
   }
 
+  /** Repinta el encabezado y actualiza observadores e indicador. */
   function render() {
     mount.update(build());
     const header = container.querySelector('.site-header');
@@ -358,9 +378,11 @@ export function createHeader(container) {
     scheduleIndicator();
   }
 
+  /** Cierra el menú móvil al pulsar Escape. */
   const onKeyDown = (event) => {
     if (event.key === 'Escape' && open) closeMenu();
   };
+  /** Recalcula el indicador cuando cambia el tamaño de la ventana. */
   const onResize = () => scheduleIndicator();
   document.addEventListener('keydown', onKeyDown);
   window.addEventListener('resize', onResize);
@@ -371,6 +393,7 @@ export function createHeader(container) {
   return {
     render,
     closeMenu,
+    /** Quita listeners, cancela frames y limpia el montaje del header. */
     destroy() {
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', onResize);

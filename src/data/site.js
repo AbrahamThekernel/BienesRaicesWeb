@@ -8,7 +8,11 @@ export const OFFICE_COORDS = {
   zoom: 16.15,
 };
 
-/** Enlace externo para abrir la ruta en Google Maps («Cómo llegar»). */
+/**
+ * Enlace externo para abrir la ruta en Google Maps («Cómo llegar»).
+ * @param {string} query dirección o coordenadas a buscar.
+ * @returns {string} URL de búsqueda de Google Maps.
+ */
 export function googleMapsLink(query) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }

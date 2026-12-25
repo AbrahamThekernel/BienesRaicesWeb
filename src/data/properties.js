@@ -1,5 +1,6 @@
 import { asset } from '../lib/asset';
 
+/** Construye la ruta pública de la imagen de una propiedad a partir de su nombre. */
 const img = (name) => asset(`/images/properties/${name}.webp`);
 
 /**

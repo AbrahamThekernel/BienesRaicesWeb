@@ -8,6 +8,12 @@ import { renderToolbar } from './EditorToolbar.js';
 import { renderPreview } from './PreviewOverlay.js';
 import Icon from './Icon.js';
 
+/**
+ * Crea un contenedor host con marca de datos para montar una parte de la UI.
+ * @param {HTMLElement} container Contenedor padre.
+ * @param {string} name Nombre identificador del host.
+ * @returns {HTMLDivElement}
+ */
 function createHost(container, name) {
   const host = document.createElement('div');
   host.dataset.hbgHost = name;
@@ -15,6 +21,12 @@ function createHost(container, name) {
   return host;
 }
 
+/**
+ * Renderiza el aviso de ayuda del modo edición con opción a cerrarlo.
+ * @param {object} ui Estado de interfaz compartido.
+ * @param {Function} refresh Fuerza el repintado de la UI.
+ * @returns {HTMLElement}
+ */
 function hintView(ui, refresh) {
   return h(
     'div',
@@ -42,6 +54,11 @@ function hintView(ui, refresh) {
   );
 }
 
+/**
+ * Renderiza un aviso flotante (toast) de confirmación.
+ * @param {string} message Mensaje a mostrar.
+ * @returns {HTMLElement}
+ */
 function toastView(message) {
   return h(
     'div',
@@ -83,6 +100,9 @@ export function createEditorRoot(container) {
   let wasEnabled = false;
   let positionFrame = 0;
 
+  /**
+   * Programa un único recálculo de posición de la barra de bloque por frame.
+   */
   function schedulePosition() {
     if (positionFrame) return;
     positionFrame = window.requestAnimationFrame(() => {
@@ -91,6 +111,9 @@ export function createEditorRoot(container) {
     });
   }
 
+  /**
+   * Repinta toda la interfaz del editor según el estado actual y sincroniza el DOM.
+   */
   function refresh() {
     const state = getEditorState();
 
@@ -136,7 +159,13 @@ export function createEditorRoot(container) {
   refresh();
 
   return {
+    /**
+     * Repinta la interfaz del editor.
+     */
     refresh,
+    /**
+     * Desuscribe listeners, limpia montajes y libera el frame pendiente.
+     */
     destroy() {
       unsubscribeEditor();
       unsubscribeRoute();

@@ -4,6 +4,12 @@ import { getBlockElement } from '../../editor/dom.js';
 import { getRoute } from '../../lib/router.js';
 import Icon from './Icon.js';
 
+/**
+ * Calcula la posición fija (top/left) de la barra de herramientas junto al bloque,
+ * manteniéndola dentro de la ventana y por debajo de la cabecera del sitio.
+ * @param {Element|null} node Bloque seleccionado.
+ * @returns {{top: number, left: number}|null}
+ */
 function computePosition(node) {
   if (!node) return null;
   const rect = node.getBoundingClientRect();
@@ -16,6 +22,9 @@ function computePosition(node) {
   return { top, left };
 }
 
+/**
+ * Recalcula y aplica la posición de la barra de herramientas del bloque seleccionado.
+ */
 export function updateBlockToolbarPosition() {
   const state = getEditorState();
   if (!state.enabled || state.preview || !state.selectedId) return;
@@ -27,6 +36,11 @@ export function updateBlockToolbarPosition() {
   bar.style.left = `${position.left}px`;
 }
 
+/**
+ * Renderiza un botón de acción de la barra de herramientas con icono.
+ * @param {{label: string, icon: string, onClick: Function, danger?: boolean, draggable?: boolean}} props
+ * @returns {HTMLElement}
+ */
 function Action({ label, icon, onClick, danger = false, draggable = false }) {
   return h(
     'button',
@@ -43,6 +57,14 @@ function Action({ label, icon, onClick, danger = false, draggable = false }) {
   );
 }
 
+/**
+ * Construye la barra flotante de herramientas del bloque seleccionado
+ * (mover, duplicar, ocultar, estilo y eliminar).
+ * @param {object} state Estado actual del editor.
+ * @param {object} ui Estado de interfaz compartido.
+ * @param {Function} refresh Fuerza el repintado de la UI.
+ * @returns {HTMLElement|null}
+ */
 export function renderBlockToolbar(state, ui, refresh) {
   if (!state.enabled || state.preview || !state.selectedId) return null;
 

@@ -81,10 +81,20 @@ const PALETTES = {
   },
 };
 
+/**
+ * Filtro de estilo de MapLibre que acepta únicamente geometrías de polígono.
+ * @returns {Array} Expresión de filtro para capas vectoriales.
+ */
 function polygonFilter() {
   return ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false];
 }
 
+/**
+ * Construye el estilo vectorial completo de MapLibre (fuente, capas, colores
+ * y etiquetas) a partir de la paleta clara u oscura.
+ * @param {boolean} [dark=false] Indica si se usa la paleta oscura.
+ * @returns {Object} Estilo listo para pasarse a `maplibregl.Map`.
+ */
 function buildStyle(dark = false) {
   const c = dark ? PALETTES.dark : PALETTES.light;
   const roadClasses = ['secondary', 'tertiary', 'primary', 'trunk', 'motorway'];
@@ -389,6 +399,10 @@ function buildStyle(dark = false) {
 const instances = new Set();
 let themeHookInstalled = false;
 
+/**
+ * Suscribe una única vez los mapas activos al cambio de tema para que
+ * actualicen su estilo al alternar entre claro y oscuro.
+ */
 function installThemeHook() {
   if (themeHookInstalled) return;
   themeHookInstalled = true;
@@ -405,6 +419,10 @@ function installThemeHook() {
   });
 }
 
+/**
+ * Detecta si el dispositivo usa entrada táctil (sin hover y puntero grueso).
+ * @returns {boolean} `true` si conviene asumir uso táctil.
+ */
 function prefersTouch() {
   return (
     typeof window !== 'undefined' &&
@@ -413,6 +431,13 @@ function prefersTouch() {
   );
 }
 
+/**
+ * Lee y valida la configuración JSON de `data-map-config` en el marco.
+ * Normaliza coordenadas y zoom y descarta configuraciones sin coordenadas
+ * numéricas válidas.
+ * @param {HTMLElement} frame Marco que contiene el mapa.
+ * @returns {Object|null} Configuración normalizada o `null` si no es válida.
+ */
 function readConfig(frame) {
   try {
     const config = JSON.parse(frame.dataset.mapConfig || '{}');
@@ -426,6 +451,11 @@ function readConfig(frame) {
   }
 }
 
+/**
+ * Libera todos los recursos de una instancia de mapa (observadores, listeners,
+ * popup, marcador y mapa de MapLibre) y la quita del registro de instancias.
+ * @param {Object} instance Instancia creada por `initMap`.
+ */
 function destroyInstance(instance) {
   if (!instance) return;
   if (instance.io) {
@@ -462,12 +492,23 @@ function destroyInstance(instance) {
   instances.delete(instance);
 }
 
+/**
+ * Crea un elemento `<span>` con la clase CSS indicada.
+ * @param {string} className Clase CSS del elemento.
+ * @returns {HTMLSpanElement}
+ */
 function span(className) {
   const node = document.createElement('span');
   node.className = className;
   return node;
 }
 
+/**
+ * Construye el botón del marcador con su foto, sombra y tallo, listo para
+ * usarse como elemento de un `maplibregl.Marker`.
+ * @param {Object} config Configuración del mapa.
+ * @returns {HTMLButtonElement}
+ */
 function buildMarker(config) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -499,6 +540,12 @@ function buildMarker(config) {
   return button;
 }
 
+/**
+ * Rellena el contenido de la tarjeta (antetítulo, título, dirección y
+ * horario) a partir de la configuración del mapa.
+ * @param {HTMLElement} cardEl Contenedor de la tarjeta.
+ * @param {Object} config Configuración del mapa.
+ */
 function appendCardContent(cardEl, config) {
   const card = config.card || {};
   if (card.eyebrow) {
@@ -536,6 +583,13 @@ function appendCardContent(cardEl, config) {
   }
 }
 
+/**
+ * Construye la tarjeta flotante con su botón de cierre y evita que los clics
+ * dentro de ella se propaguen al mapa.
+ * @param {Object} instance Instancia del mapa.
+ * @param {Object} config Configuración del mapa.
+ * @returns {HTMLDivElement}
+ */
 function buildCard(instance, config) {
   const cardEl = document.createElement('div');
   cardEl.className = 'hbg-map-card';
@@ -558,6 +612,7 @@ function buildCard(instance, config) {
   });
   cardEl.appendChild(close);
 
+  // Impide que los eventos de la tarjeta lleguen al mapa.
   const stop = (event) => event.stopPropagation();
   cardEl.addEventListener('click', stop);
   cardEl.addEventListener('pointerdown', stop);
@@ -565,9 +620,15 @@ function buildCard(instance, config) {
   return cardEl;
 }
 
+/**
+ * Activa la animación de caída del marcador cuando el marco entra en el
+ * viewport (o en el siguiente frame si no hay `IntersectionObserver`).
+ * @param {Object} instance Instancia del mapa.
+ */
 function setupDrop(instance) {
   const { frame, markerEl } = instance;
   let started = false;
+  // Lanza una sola vez la animación de caída y limpia observadores/temporizadores pendientes.
   const start = () => {
     if (started) return;
     started = true;
@@ -595,6 +656,12 @@ function setupDrop(instance) {
   }
 }
 
+/**
+ * Sincroniza el marcador, su imagen, el texto de ayuda y la tarjeta abierta
+ * con una nueva configuración.
+ * @param {Object} instance Instancia del mapa.
+ * @param {Object} config Nueva configuración.
+ */
 function updateMarker(instance, config) {
   const { markerEl, hintEl } = instance;
   if (!markerEl) return;
@@ -615,10 +682,22 @@ function updateMarker(instance, config) {
 
 const RIGHT_CARD_MIN_WIDTH = 720;
 
+/**
+ * Indica si el marco es lo bastante ancho para mostrar la tarjeta a la
+ * derecha del marcador en lugar de encima.
+ * @param {HTMLElement} frame Marco del mapa.
+ * @returns {boolean}
+ */
 function rightCardEnabled(frame) {
   return frame.clientWidth >= RIGHT_CARD_MIN_WIDTH;
 }
 
+/**
+ * Crea el popup de MapLibre adaptado al tamaño del marco: anclado a la
+ * derecha en escritorio o con desplazamiento relativo en pantallas estrechas.
+ * @param {Object} instance Instancia del mapa.
+ * @returns {maplibregl.Popup}
+ */
 function buildPopup(instance) {
   const right = rightCardEnabled(instance.frame);
   return new maplibregl.Popup({
@@ -667,6 +746,13 @@ function positionMarker(instance, { preserveX = false } = {}) {
   map.jumpTo({ center });
 }
 
+/**
+ * Inicializa el mapa de MapLibre dentro de un marco, crea el marcador y el
+ * popup, y expone en `frame.__hbgMap` los métodos para actualizarlo y abrir o
+ * cerrar la tarjeta. Si MapLibre falla, activa el modo de respaldo.
+ * @param {HTMLElement} frame Marco donde se monta el mapa.
+ * @param {Object} config Configuración del mapa.
+ */
 function initMap(frame, config) {
   installThemeHook();
 
@@ -684,6 +770,7 @@ function initMap(frame, config) {
     observer: null,
     onKeyDown: null,
     layoutRight: rightCardEnabled(frame),
+    // Actualiza la configuración, la accesibilidad del marco y el marcador, y recoloca el popup si está abierto.
     update(next) {
       instance.config = next;
       frame.setAttribute('aria-label', next.mapLabel || next.markerAlt || '');
@@ -692,6 +779,7 @@ function initMap(frame, config) {
         instance.popup?.setLngLat([next.lng, next.lat]);
       }
     },
+    // Abre la tarjeta del marcador creando el popup y registrando el cierre con Escape.
     openCard() {
       if (!instance.map || !instance.markerEl || instance.cardOpen) return;
       const current = instance.config;
@@ -714,6 +802,7 @@ function initMap(frame, config) {
       instance.markerEl.classList.add('is-active');
       document.addEventListener('keydown', instance.onKeyDown);
     },
+    // Cierra la tarjeta, elimina el popup y restaura el estado del marcador.
     closeCard() {
       if (!instance.cardOpen) return;
       instance.cardOpen = false;
@@ -728,12 +817,14 @@ function initMap(frame, config) {
       instance.markerEl?.classList.remove('is-active');
       document.removeEventListener('keydown', instance.onKeyDown);
     },
+    // Alterna la tarjeta entre abierta y cerrada.
     toggleCard() {
       if (instance.cardOpen) instance.closeCard();
       else instance.openCard();
     },
   };
 
+  // Cierra la tarjeta al pulsar Escape y devuelve el foco al marcador.
   instance.onKeyDown = (event) => {
     if (event.key === 'Escape' && instance.cardOpen) {
       instance.closeCard();
@@ -872,6 +963,7 @@ export function installMapControls() {
   if (typeof window === 'undefined' || window.__hbgMapControls) return;
   window.__hbgMapControls = true;
 
+  // Activa o desactiva la clase que indica que Ctrl está pulsado para desbloquear los mapas heredados.
   const setCtrl = (active) => {
     document.body.classList.toggle('hbg-map-ctrl', Boolean(active));
   };

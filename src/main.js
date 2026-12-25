@@ -28,11 +28,13 @@ import { createListingsPage } from './pages/Listings.js';
 import { createNotFoundPage } from './pages/NotFound.js';
 import { createPropertyPage } from './pages/Property.js';
 
+/** Normaliza una ruta eliminando barras finales sobrantes; `/` se conserva. */
 function normalizePath(pathname) {
   if (!pathname || pathname === '/') return '/';
   return pathname.replace(/\/+$/, '') || '/';
 }
 
+/** Decodifica un segmento de URL y devuelve el valor original si la codificación es inválida. */
 function decode(value) {
   try {
     return decodeURIComponent(value);
@@ -41,6 +43,11 @@ function decode(value) {
   }
 }
 
+/**
+ * Crea la estructura base de la aplicación dentro de `#root`
+ * (enlace de salto, fondos, editor, cabecera, contenido principal y pie).
+ * @returns {object} referencias a los contenedores principales del DOM.
+ */
 function shell() {
   const root = document.getElementById('root');
   root.textContent = '';
@@ -75,6 +82,7 @@ installParallax();
 installEditorBehavior();
 installEditorShortcuts();
 
+/** Actualiza el texto traducido del enlace «saltar al contenido». */
 function updateSkip() {
   skip.textContent = t().actions.skip;
 }
@@ -83,6 +91,11 @@ updateSkip();
 let activePage = null;
 let currentPath = null;
 
+/**
+ * Instancia la página correspondiente a la ruta actual.
+ * @param {string} pathname ruta normalizada sin el `base` de Vite.
+ * @returns {object|null} controlador de la página creada.
+ */
 function createPage(pathname) {
   if (pathname === '/') return createHomePage(main);
   if (pathname === '/propiedades') return createListingsPage(main, { mode: 'featured' });
@@ -101,6 +114,10 @@ function createPage(pathname) {
   return createNotFoundPage(main);
 }
 
+/**
+ * Renderiza la ruta activa: destruye la página anterior, crea la nueva,
+ * mejora mapas y vuelve arriba solo cuando cambia la ruta.
+ */
 function renderRoute() {
   const pathname = normalizePath(getRoute().pathname);
   const changed = pathname !== currentPath;

@@ -57,14 +57,17 @@ const PROPERTY_NAMES = new Set([
   'playsInline',
 ]);
 
+/** Comprueba si un valor es un nodo virtual con etiqueta (`type` de texto). */
 function isVNode(value) {
   return Boolean(value) && typeof value === 'object' && typeof value.type === 'string';
 }
 
+/** Comprueba si un nodo virtual tiene una `key` definida para emparejarlo al parchear. */
 function isKeyed(value) {
   return isVNode(value) && value.props.key !== undefined && value.props.key !== null;
 }
 
+/** Aplana arrays anidados de hijos y descarta valores nulos, `false` o `true`. */
 function flatten(list, output = []) {
   list.forEach((item) => {
     if (item === null || item === undefined || item === false || item === true) return;
@@ -92,11 +95,13 @@ export function h(type, props, ...children) {
   };
 }
 
+/** Comprueba si dos nodos virtuales pueden reutilizarse en el mismo nodo del DOM. */
 function compatible(oldVNode, newVNode) {
   if (typeof oldVNode === 'string' && typeof newVNode === 'string') return true;
   return isVNode(oldVNode) && isVNode(newVNode) && oldVNode.type === newVNode.type;
 }
 
+/** Comprueba si un nodo del DOM corresponde al tipo del nodo virtual indicado. */
 function nodeMatchesVNode(node, vnode) {
   if (!node) return false;
   if (typeof vnode === 'string') return node.nodeType === 3;
@@ -107,11 +112,13 @@ function nodeMatchesVNode(node, vnode) {
   return node.tagName.toLowerCase() === String(vnode.type).toLowerCase();
 }
 
+/** Comprueba que los hijos actuales del DOM coincidan con la lista anterior. */
 function childrenMatchDom(parent, children) {
   if (!parent || parent.childNodes.length !== children.length) return false;
   return children.every((vnode, index) => nodeMatchesVNode(parent.childNodes[index], vnode));
 }
 
+/** Asigna o retira un escuchador de eventos evitando duplicados y recuerda el activo. */
 function setEventListener(node, name, handler, previous, capture = false) {
   const key = `${name}${capture ? 'Capture' : ''}`;
   node.__hbgListeners = node.__hbgListeners || {};
@@ -134,6 +141,7 @@ const UNITLESS_STYLES = new Set([
   'columnCount',
 ]);
 
+/** Aplica cambios de `style` comparando el objeto anterior con el nuevo. */
 function applyStyle(node, previous, next) {
   const before = previous && typeof previous === 'object' ? previous : {};
   const after = next && typeof next === 'object' ? next : {};
@@ -154,6 +162,7 @@ function applyStyle(node, previous, next) {
   });
 }
 
+/** Sincroniza las propiedades de formulario y estado (`value`, `checked`, `disabled`…). */
 function applyValue(node, props, previous) {
   if (!props) return;
   if (
@@ -184,6 +193,7 @@ function applyValue(node, props, previous) {
   if ('draggable' in props) node.draggable = Boolean(props.draggable);
 }
 
+/** Aplica diferencias de props al nodo: estilos, eventos, `ref` y atributos. */
 function applyProps(node, previous, next, isSvg) {
   const before = previous || {};
   const after = next || {};
@@ -230,6 +240,7 @@ function applyProps(node, previous, next, isSvg) {
   });
 }
 
+/** Retira del nodo una prop eliminada (propiedad booleana, `html`, `text` o atributo). */
 function removeProp(node, key) {
   if (PROPERTY_NAMES.has(key)) {
     node[key] = false;
@@ -248,6 +259,7 @@ function removeProp(node, key) {
   node.removeAttribute(attribute);
 }
 
+/** Asigna una prop nueva al nodo, respetando booleanos, SVG y nombres de atributo. */
 function setProp(node, key, value, isSvg) {
   if (PROPERTY_NAMES.has(key)) {
     if (key === 'value' || key === 'checked' || key === 'selected') return;
@@ -283,10 +295,12 @@ function setProp(node, key, value, isSvg) {
   node.setAttribute(attribute, String(value));
 }
 
+/** Indica si el nodo virtual gestiona sus hijos mediante `html` o `text`. */
 function hasManagedContent(props) {
   return props?.html !== undefined || props?.text !== undefined;
 }
 
+/** Crea un nodo del DOM (o SVG) a partir de un nodo virtual y sus hijos. */
 function create(vnode, isSvg = false) {
   if (typeof vnode === 'string') return document.createTextNode(vnode);
 
@@ -307,6 +321,7 @@ function create(vnode, isSvg = false) {
   return node;
 }
 
+/** Actualiza un nodo existente para que coincida con el nuevo nodo virtual. */
 function patch(node, oldVNode, newVNode, isSvg) {
   if (typeof oldVNode === 'string' && typeof newVNode === 'string') {
     if (node.nodeValue !== newVNode) node.nodeValue = newVNode;
@@ -328,6 +343,7 @@ function patch(node, oldVNode, newVNode, isSvg) {
   return node;
 }
 
+/** Empareja hijos antiguos y nuevos (respetando `key`) y actualiza el DOM del padre. */
 function patchChildren(parent, oldChildren, newChildren, isSvg) {
   // El editor puede reemplazar `innerHTML` o añadir bloques fuera del árbol
   // virtual. Si el DOM ya no coincide con los hijos anteriores, se reconstruyen
@@ -392,11 +408,13 @@ export function createMount(container) {
     get children() {
       return current;
     },
+    /** Parchea los hijos del contenedor con la nueva lista de nodos virtuales. */
     update(next) {
       const list = flatten(Array.isArray(next) ? next : [next]);
       patchChildren(container, current, list, false);
       current = list;
     },
+    /** Vacía el contenido gestionado por el montaje. */
     clear() {
       this.update([]);
     },

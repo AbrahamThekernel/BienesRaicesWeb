@@ -30,6 +30,11 @@ import {
 import { getBlockElement, getBlockLabel, getTemplateRoot } from '../../editor/dom.js';
 import Icon from './Icon.js';
 
+/**
+ * Convierte un archivo en una URL de datos (base64).
+ * @param {File} file Archivo a leer.
+ * @returns {Promise<string>}
+ */
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -39,6 +44,12 @@ function fileToDataUrl(file) {
   });
 }
 
+/**
+ * Renderiza un campo de formulario con etiqueta, controles y texto de ayuda opcional.
+ * @param {{label: string, hint?: string, className?: string}} props
+ * @param {...Node|string} children Controles internos del campo.
+ * @returns {HTMLElement}
+ */
 function Field({ label, hint, className = '' }, ...children) {
   return h(
     'label',
@@ -49,6 +60,11 @@ function Field({ label, hint, className = '' }, ...children) {
   );
 }
 
+/**
+ * Renderiza un selector de color con vista previa, etiqueta y botón de restablecer.
+ * @param {{label: string, value: string, onChange: Function, onReset: Function}} props
+ * @returns {HTMLElement}
+ */
 function ColorInput({ label, value, onChange, onReset }) {
   return h(
     'div',
@@ -75,6 +91,11 @@ function ColorInput({ label, value, onChange, onReset }) {
   );
 }
 
+/**
+ * Renderiza un control deslizante con etiqueta y valor visible con unidad.
+ * @param {{label: string, value: number, min: number, max: number, step?: number, unit?: string, onChange: Function}} props
+ * @returns {HTMLElement}
+ */
 function RangeInput({ label, value, min, max, step = 1, unit = '', onChange }) {
   return h(
     'div',
@@ -96,6 +117,12 @@ function RangeInput({ label, value, min, max, step = 1, unit = '', onChange }) {
   );
 }
 
+/**
+ * Renderiza una sección del panel lateral con título y acción opcional.
+ * @param {{title: string, action?: Node|null}} props
+ * @param {...Node|string} children Contenido de la sección.
+ * @returns {HTMLElement}
+ */
 function PanelSection({ title, action }, ...children) {
   return h(
     'section',
@@ -110,10 +137,18 @@ function PanelSection({ title, action }, ...children) {
   );
 }
 
+/**
+ * Panel de plantilla: edición de estilos del header/footer y acceso a sus opciones.
+ * @param {{state: object}} props
+ * @returns {Array<Node>}
+ */
 function TemplatesPanel({ state }) {
   const active = state.selectedId === 'header' || state.selectedId === 'footer' ? state.selectedId : null;
   const styles = active ? state.store[active].styles : {};
 
+  /**
+   * Selecciona header o footer y desplaza la vista hasta él.
+   */
   const selectTemplate = (name) => {
     setSelectedId(name);
     getTemplateRoot(name)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -251,6 +286,11 @@ function TemplatesPanel({ state }) {
   ];
 }
 
+/**
+ * Panel de tipografía: fuentes de títulos/texto, tamaños y tipografías importadas.
+ * @param {{state: object}} props
+ * @returns {Array<Node>}
+ */
 function TypographyPanel({ state }) {
   const settings = state.store.settings.typography;
 
@@ -262,6 +302,10 @@ function TypographyPanel({ state }) {
     })),
   ];
 
+  /**
+   * Valida, convierte y guarda una fuente importada aplicándola a los títulos.
+   * @param {File|undefined} file Archivo de fuente seleccionado.
+   */
   const importFont = async (file) => {
     if (!file) return;
     if (file.size > 4 * 1024 * 1024) {
@@ -285,6 +329,10 @@ function TypographyPanel({ state }) {
     notify(`Tipografía «${name}» importada`);
   };
 
+  /**
+   * Elimina una tipografía importada y restaura las fuentes por defecto que la usaban.
+   * @param {{name: string}} font Tipografía a quitar.
+   */
   const removeFont = (font) => {
     updateSettings('typography', {
       importedFonts: (settings.importedFonts || []).filter((item) => item.name !== font.name),
@@ -437,6 +485,11 @@ function TypographyPanel({ state }) {
   ];
 }
 
+/**
+ * Panel de colores: temas predefinidos y edición de cada rol de color.
+ * @param {{state: object}} props
+ * @returns {Array<Node>}
+ */
 function ColorsPanel({ state }) {
   const colors = state.store.settings.colors;
   const roles = [
@@ -495,6 +548,11 @@ function ColorsPanel({ state }) {
   ];
 }
 
+/**
+ * Panel de fondo: imagen, color, degradado y formas decorativas.
+ * @param {{state: object}} props
+ * @returns {Array<Node>}
+ */
 function BackgroundPanel({ state }) {
   const background = state.store.settings.background;
   const modes = [
@@ -503,8 +561,16 @@ function BackgroundPanel({ state }) {
     { id: 'gradient', label: 'Degradado', icon: 'contrast' },
   ];
 
+  /**
+   * Aplica un cambio parcial a la configuración de fondo.
+   * @param {object} patch Campos a actualizar.
+   */
   const setBackground = (patch) => updateSettings('background', patch);
 
+  /**
+   * Lee una imagen de fondo (máx. 3 MB) y la guarda como URL de datos.
+   * @param {File|undefined} file Archivo seleccionado.
+   */
   const uploadImage = async (file) => {
     if (!file) return;
     if (file.size > 3 * 1024 * 1024) {
@@ -515,6 +581,9 @@ function BackgroundPanel({ state }) {
     setBackground({ type: 'image', image: dataUrl });
   };
 
+  /**
+   * Añade una nueva forma circular por defecto a la lista de formas.
+   */
   const addShape = () => {
     const shapes = background.shapes || [];
     setBackground({
@@ -534,6 +603,11 @@ function BackgroundPanel({ state }) {
     });
   };
 
+  /**
+   * Actualiza parcialmente una forma por su id.
+   * @param {string} id Identificador de la forma.
+   * @param {object} patch Propiedades a cambiar.
+   */
   const updateShape = (id, patch) => {
     setBackground({
       shapes: (background.shapes || []).map((shape) =>
@@ -542,6 +616,10 @@ function BackgroundPanel({ state }) {
     });
   };
 
+  /**
+   * Elimina una forma decorativa por su id.
+   * @param {string} id Identificador de la forma.
+   */
   const removeShape = (id) => {
     setBackground({ shapes: (background.shapes || []).filter((shape) => shape.id !== id) });
   };
@@ -817,9 +895,18 @@ function BackgroundPanel({ state }) {
   ];
 }
 
+/**
+ * Panel de sombras: presets y ajuste manual de la sombra personalizada.
+ * @param {{state: object}} props
+ * @returns {Array<Node>}
+ */
 function ShadowsPanel({ state }) {
   const shadow = state.store.settings.shadows;
 
+  /**
+   * Aplica un preset de sombra a la configuración global.
+   * @param {object} preset Sombra predefinida seleccionada.
+   */
   const applyPreset = (preset) => updateSettings('shadows', { ...preset });
 
   return [
@@ -921,6 +1008,11 @@ function ShadowsPanel({ state }) {
   ];
 }
 
+/**
+ * Panel de estructura: ancho del contenido, márgenes y espaciado entre bloques.
+ * @param {{state: object}} props
+ * @returns {Array<Node>}
+ */
 function StructurePanel({ state }) {
   const structure = state.store.settings.structure;
 
@@ -989,6 +1081,11 @@ function StructurePanel({ state }) {
   ];
 }
 
+/**
+ * Panel de bloque rápido con buscador y lista filtrada de bloques disponibles.
+ * @param {{ui: object, refresh: Function}} props
+ * @returns {Array<Node>}
+ */
 function BlocksPanel({ ui, refresh }) {
   const filtered = blockDefinitions.filter((block) =>
     block.label.toLowerCase().includes(ui.blockSearch.toLowerCase())
@@ -1043,6 +1140,11 @@ function BlocksPanel({ ui, refresh }) {
   ];
 }
 
+/**
+ * Panel de estilos: índice de categorías y vista detallada según `panelView`.
+ * @param {{state: object, ui: object, refresh: Function}} props
+ * @returns {Array<Node>}
+ */
 function StylesPanel({ state, ui, refresh }) {
   const views = [
     { id: 'typography', label: 'Tipografía', icon: 'typography', detail: 'Fuentes, tamaños y espaciado' },
@@ -1105,6 +1207,12 @@ function StylesPanel({ state, ui, refresh }) {
   ];
 }
 
+/**
+ * Panel del bloque seleccionado: contenido, imágenes, HTML personalizado,
+ * estilos y acciones (mover, duplicar, ocultar, eliminar).
+ * @param {{state: object, ui: object, refresh: Function, page: object|null}} props
+ * @returns {Array<Node>|HTMLElement}
+ */
 function BlockPanel({ state, ui, refresh, page }) {
   const selectedId = state.selectedId;
   const selectedTemplate = selectedId === 'header' || selectedId === 'footer' ? selectedId : null;
@@ -1143,6 +1251,11 @@ function BlockPanel({ state, ui, refresh, page }) {
     );
   }
 
+  /**
+   * Lee una imagen (máx. 3 MB) y la asigna al bloque en la posición indicada.
+   * @param {File|undefined} file Archivo seleccionado.
+   * @param {number} index Índice de la imagen dentro del bloque.
+   */
   const uploadImage = async (file, index) => {
     if (!file) return;
     if (file.size > 3 * 1024 * 1024) {
@@ -1458,6 +1571,11 @@ function BlockPanel({ state, ui, refresh, page }) {
   ];
 }
 
+/**
+ * Panel de biblioteca completa con buscador y cuadrícula de bloques.
+ * @param {{ui: object, refresh: Function}} props
+ * @returns {Array<Node>}
+ */
 function LibraryPanel({ ui, refresh }) {
   const filtered = blockDefinitions.filter((block) =>
     block.label.toLowerCase().includes(ui.librarySearch.toLowerCase())
@@ -1513,6 +1631,14 @@ const PANEL_TITLES = {
   library: 'Añadir bloque',
 };
 
+/**
+ * Renderiza el panel lateral activo (plantilla, estilos, bloque o biblioteca)
+ * con su cabecera, pestañas y cuerpo.
+ * @param {object} state Estado actual del editor.
+ * @param {object} ui Estado de interfaz compartido.
+ * @param {Function} refresh Fuerza el repintado de la UI.
+ * @returns {HTMLElement|null}
+ */
 export function renderSidebar(state, ui, refresh) {
   if (!state.enabled || state.preview || !state.panel) return null;
 

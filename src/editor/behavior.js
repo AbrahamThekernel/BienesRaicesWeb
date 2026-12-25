@@ -4,17 +4,24 @@ import { getEditableTarget } from './dom.js';
 let editingElement = null;
 let draggedBlock = null;
 
+/** Quita las clases marcadoras de destino de arrastre de todos los bloques. */
 function clearDropMarkers() {
   document.querySelectorAll('.hbg-drop-before, .hbg-drop-after').forEach((node) => {
     node.classList.remove('hbg-drop-before', 'hbg-drop-after');
   });
 }
 
+/** Indica si el editor está activo y no se encuentra en modo vista previa. */
 function editableActive() {
   const state = getEditorState();
   return state.enabled && !state.preview;
 }
 
+/**
+ * Gestiona los clics en la página: selecciona el bloque pulsado y activa la
+ * edición de texto sobre el elemento editable correspondiente.
+ * @param {MouseEvent} event
+ */
 function onClick(event) {
   if (!editableActive()) return;
   if (!(event.target instanceof Element)) return;
@@ -52,11 +59,19 @@ function onClick(event) {
   editable.focus({ preventScroll: true });
 }
 
+/**
+ * Marca el estado como modificado cuando se escribe dentro de un texto editable.
+ * @param {Event} event
+ */
 function onInput(event) {
   if (!editableActive()) return;
   if (event.target instanceof Element && event.target.isContentEditable) markDirty();
 }
 
+/**
+ * Finaliza la edición de texto al perder el foco y limpia los atributos asociados.
+ * @param {FocusEvent} event
+ */
 function onFocusOut(event) {
   const target = event.target;
   if (!(target instanceof HTMLElement) || !target.isContentEditable) return;
@@ -67,6 +82,10 @@ function onFocusOut(event) {
   if (editingElement === target) editingElement = null;
 }
 
+/**
+ * Fuerza el pegado como texto plano dentro de los elementos editables.
+ * @param {ClipboardEvent} event
+ */
 function onPaste(event) {
   if (!editableActive()) return;
   if (!(event.target instanceof Element) || !event.target.isContentEditable) return;
@@ -76,6 +95,10 @@ function onPaste(event) {
   markDirty();
 }
 
+/**
+ * Restringe el inicio del arrastre nativo a los manejadores de bloque del editor.
+ * @param {DragEvent} event
+ */
 function onDragStart(event) {
   if (!editableActive()) return;
   if (event.target instanceof Element && event.target.closest('[data-hbg-ui]')) {
@@ -86,6 +109,11 @@ function onDragStart(event) {
   event.preventDefault();
 }
 
+/**
+ * Valida el arrastre de bloques sobre los hijos directos de `main` y muestra
+ * el indicador de inserción antes o después del bloque bajo el cursor.
+ * @param {DragEvent} event
+ */
 function onDragOver(event) {
   if (!editableActive()) return;
   if (!event.dataTransfer?.types) return;
@@ -107,6 +135,11 @@ function onDragOver(event) {
   draggedBlock = block;
 }
 
+/**
+ * Reubica el bloque arrastrado delante o detrás del bloque destino y limpia
+ * los indicadores de arrastre.
+ * @param {DragEvent} event
+ */
 function onDrop(event) {
   if (!editableActive()) return;
   event.preventDefault();
@@ -127,6 +160,7 @@ function onDrop(event) {
   document.body.classList.remove('hbg-dragging-block');
 }
 
+/** Limpia los indicadores y el estado temporal al terminar un arrastre. */
 function onDragEnd() {
   clearDropMarkers();
   draggedBlock = null;

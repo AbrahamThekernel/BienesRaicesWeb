@@ -8,12 +8,18 @@ import InquiryForm, { createInquiry } from '../components/InquiryForm.js';
 import MapEmbed from '../components/MapEmbed.js';
 import Reveal from '../components/Reveal.js';
 
+/**
+ * Página de contacto con formulario, datos de la oficina y mapa.
+ * @param {Element} container Contenedor de la página.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createContactPage(container) {
   const mount = createMount(container);
   const inquiry = createInquiry(null, () => render());
   container.classList.add('page-contact');
   container.style.setProperty('--contact-bg-url', `url("${asset('/images/contact-bg.webp')}")`);
 
+  /** Construye la intro, el formulario con datos de contacto y la sección del mapa. */
   function build() {
     const tr = t();
 
@@ -127,6 +133,7 @@ export function createContactPage(container) {
     ];
   }
 
+  /** Actualiza metadatos, repinta el contenido y reactiva las mejoras. */
   function render() {
     const lang = getLang();
     setPageMeta(lang === 'es' ? 'Contacto' : 'Contact', t().contact.intro);

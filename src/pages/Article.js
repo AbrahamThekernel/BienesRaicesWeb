@@ -9,11 +9,19 @@ import ArticleCard from '../components/ArticleCard.js';
 import Reveal from '../components/Reveal.js';
 import { notFoundView } from './NotFound.js';
 
+/**
+ * Página de detalle de un artículo del journal; muestra la vista 404 si no existe.
+ * @param {Element} container Contenedor de la página.
+ * @param {object} [options]
+ * @param {string} [options.slug] Slug del artículo a mostrar.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createArticlePage(container, { slug } = {}) {
   const mount = createMount(container);
   const article = getArticle(slug);
 
   if (!article) {
+    /** Renderiza la vista de artículo no encontrado y sus metadatos. */
     const renderNotFound = () => {
       setPageMeta(t().notFound.title, t().notFound.copy);
       mount.update(notFoundView());
@@ -22,6 +30,7 @@ export function createArticlePage(container, { slug } = {}) {
     return { render: renderNotFound, update: renderNotFound, destroy: () => mount.clear() };
   }
 
+  /** Construye el artículo (portada, cuerpo, cita y artículos relacionados). */
   function build() {
     const lang = getLang();
     const tr = t();
@@ -106,6 +115,7 @@ export function createArticlePage(container, { slug } = {}) {
     ];
   }
 
+  /** Actualiza metadatos SEO, repinta el artículo y reactiva las mejoras. */
   function render() {
     const lang = getLang();
     setPageMeta(article[`title_${lang}`], article[`excerpt_${lang}`]);

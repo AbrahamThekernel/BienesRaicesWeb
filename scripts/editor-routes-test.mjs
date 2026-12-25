@@ -1,3 +1,7 @@
+/**
+ * Prueba de rutas del editor: verifica que las rutas principales montan bloques y
+ * toolbar del editor, revisa el panel de tipografía y recopila errores de consola.
+ */
 import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:5173';

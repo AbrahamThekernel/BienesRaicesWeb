@@ -3,6 +3,12 @@ import { t } from '../lib/i18n.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Crea el estado y los manejadores del formulario de consulta o contacto.
+ * @param {object|null} [property=null] Propiedad consultada, si existe.
+ * @param {Function} [onChange] Callback que dispara un repintado.
+ * @returns {{ state: object, handlers: object, property: object|null }}
+ */
 export function createInquiry(property = null, onChange = () => {}) {
   const state = {
     values: { name: '', email: '', phone: '', message: '' },
@@ -10,6 +16,7 @@ export function createInquiry(property = null, onChange = () => {}) {
     sent: false,
   };
 
+  /** Devuelve un manejador de `input` que actualiza un campo y limpia su error. */
   const input = (field) => (event) => {
     state.values[field] = event.target.value;
     if (state.errors[field]) {
@@ -18,6 +25,7 @@ export function createInquiry(property = null, onChange = () => {}) {
     onChange();
   };
 
+  /** Valida nombre, correo y mensaje; marca el envío como exitoso si no hay errores. */
   const submit = (event) => {
     event.preventDefault();
     const errors = {};
@@ -30,6 +38,7 @@ export function createInquiry(property = null, onChange = () => {}) {
     onChange();
   };
 
+  /** Vacía los campos, los errores y el estado de envío. */
   const reset = () => {
     state.values = { name: '', email: '', phone: '', message: '' };
     state.errors = {};
@@ -40,11 +49,13 @@ export function createInquiry(property = null, onChange = () => {}) {
   return { state, handlers: { input, submit, reset }, property };
 }
 
+/** Renderiza un mensaje de error de campo o `null` si no hay error. */
 function errorFor(id, message) {
   if (!message) return null;
   return h('p', { class: 'form-error', id, role: 'alert' }, message);
 }
 
+/** Pinta el formulario de consulta o su panel de éxito tras enviarlo. */
 export default function InquiryForm({ property = null, state, handlers }) {
   const prefix = property ? `inquiry-${property.slug}` : 'contact';
 

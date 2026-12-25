@@ -8,12 +8,24 @@ const DEVICES = {
   mobile: { label: 'Móvil', icon: 'smartphone', width: 390, height: 844 },
 };
 
+/**
+ * Construye la URL de la página actual con el parámetro de modo previsualización.
+ * @returns {string}
+ */
 function previewSrc() {
   const params = new URLSearchParams(window.location.search);
   params.set('hbg_preview', '1');
   return `${window.location.pathname}?${params.toString()}`;
 }
 
+/**
+ * Renderiza la capa de previsualización a pantalla completa con selector de
+ * dispositivo, zoom, recarga y cierre.
+ * @param {object} state Estado actual del editor.
+ * @param {object} ui Estado de interfaz compartido.
+ * @param {Function} refresh Fuerza el repintado de la UI.
+ * @returns {HTMLElement|null}
+ */
 export function renderPreview(state, ui, refresh) {
   if (!state.preview) return null;
 

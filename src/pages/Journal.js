@@ -9,11 +9,17 @@ import ArticleCard from '../components/ArticleCard.js';
 import NewsletterForm, { createNewsletter } from '../components/NewsletterForm.js';
 import Reveal from '../components/Reveal.js';
 
+/**
+ * Página del journal con artículo destacado, notas recientes y boletín.
+ * @param {Element} container Contenedor de la página.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createJournalPage(container) {
   const mount = createMount(container);
   const newsletter = createNewsletter(() => render());
   const recent = articles.filter((article) => article.slug !== featureArticle.slug);
 
+  /** Construye la cabecera, el artículo destacado, la lista reciente y el boletín. */
   function build() {
     const lang = getLang();
     const tr = t();
@@ -105,6 +111,7 @@ export function createJournalPage(container) {
     ];
   }
 
+  /** Actualiza metadatos, repinta el journal y reactiva las mejoras. */
   function render() {
     const lang = getLang();
     setPageMeta(

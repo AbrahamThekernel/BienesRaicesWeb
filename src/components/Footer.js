@@ -2,9 +2,15 @@ import { createMount, h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { site } from '../data/site.js';
 
+/**
+ * Crea el pie de sitio y lo monta en el contenedor.
+ * @param {Element} container Contenedor donde se renderiza el footer.
+ * @returns {{ render: Function, destroy: Function }} API de control del montaje.
+ */
 export function createFooter(container) {
   const mount = createMount(container);
 
+  /** Construye el nodo del pie con marca, dirección, contacto y aviso legal. */
   function build() {
     return h(
       'footer',
@@ -58,6 +64,7 @@ export function createFooter(container) {
     );
   }
 
+  /** Repinta el pie con los textos del idioma activo. */
   const render = () => mount.update(build());
   render();
 

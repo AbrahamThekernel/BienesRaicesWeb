@@ -8,6 +8,18 @@ import { h } from '../lib/ui.js';
  * La inicialización real vive en `src/lib/maps.js` (`enhanceMaps`). El nodo se
  * marca como contenido gestionado (`html: ''`) para que los repintados del
  * motor de vistas no borren el canvas ni los controles internos del mapa.
+ *
+ * @param {object} config Datos del mapa.
+ * @param {string} config.title Título accesible de la región.
+ * @param {number} config.lng Longitud del centro.
+ * @param {number} config.lat Latitud del centro.
+ * @param {number} [config.zoom=15] Nivel de zoom inicial.
+ * @param {string} [config.markerImage] Imagen del marcador.
+ * @param {string} [config.markerAlt] Texto alternativo del marcador.
+ * @param {object|null} [config.card=null] Contenido de la tarjeta emergente.
+ * @param {object} [config.labels] Textos traducidos de controles y tarjeta.
+ * @param {string} [config.className] Clases CSS adicionales.
+ * @returns {object} Nodo contenedor con la configuración serializada.
  */
 export default function MapEmbed({
   title,

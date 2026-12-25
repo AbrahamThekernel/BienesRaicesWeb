@@ -1,3 +1,8 @@
+/**
+ * Prueba integral del editor visual: activación, edición de texto, estilos, colores,
+ * formas de fondo, biblioteca de bloques, plantillas, guardado, recarga, preview,
+ * zoom, diálogo HTML, reset y acceso desde móvil.
+ */
 import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:5173';
@@ -11,6 +16,12 @@ page.on('console', (msg) => {
 page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
 
 const results = [];
+/**
+ * Ejecuta una comprobación, guarda el resultado y lo imprime en consola.
+ * @param {string} name Nombre de la comprobación.
+ * @param {*} condition Valor evaluado como verdadero/falso.
+ * @param {string} [detail] Detalle opcional para diagnóstico.
+ */
 function check(name, condition, detail = '') {
   results.push({ name, ok: Boolean(condition), detail });
   console.log(`${condition ? 'ok  ' : 'FAIL'} ${name}${detail ? ` :: ${detail}` : ''}`);

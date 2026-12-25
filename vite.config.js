@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 
+// Nombre del repositorio en GitHub Actions y si corresponde a una user page (*.github.io).
 const repository = process.env.GITHUB_REPOSITORY?.split('/')[1];
 const isUserPage = repository?.endsWith('.github.io');
 

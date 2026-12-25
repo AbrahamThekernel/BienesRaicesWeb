@@ -7,12 +7,14 @@
 let installed = false;
 let frame = 0;
 
+/** Indica si el usuario prefiere movimiento reducido en su sistema. */
 function prefersReducedMotion() {
   return Boolean(
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 }
 
+/** Recalcula y aplica los desplazamientos parallax de los heroes visibles. */
 export function updateParallax() {
   frame = 0;
   const reduce = prefersReducedMotion();
@@ -43,11 +45,13 @@ export function updateParallax() {
   }
 }
 
+/** Programa un único repintado del parallax en el siguiente frame. */
 export function scheduleParallax() {
   if (frame) return;
   frame = window.requestAnimationFrame(updateParallax);
 }
 
+/** Instala los escuchas de scroll, resize y movimiento reducido una sola vez. */
 export function installParallax() {
   if (installed || typeof window === 'undefined') return;
   installed = true;

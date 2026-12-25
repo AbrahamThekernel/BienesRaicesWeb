@@ -11,9 +11,16 @@ import PropertyCard from '../components/PropertyCard.js';
 import Reveal from '../components/Reveal.js';
 import SearchForm from '../components/SearchForm.js';
 
+/**
+ * Página de inicio con hero, buscador, enfoque, propiedades destacadas,
+ * estilo de vida, journal y CTA.
+ * @param {Element} container Contenedor de la página.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createHomePage(container) {
   const mount = createMount(container);
 
+  /** Construye todas las secciones de la portada en el idioma activo. */
   function build() {
     const lang = getLang();
     const tr = t();
@@ -204,6 +211,7 @@ export function createHomePage(container) {
     ];
   }
 
+  /** Actualiza metadatos, repinta la portada y reactiva las mejoras. */
   function render() {
     const lang = getLang();
     setPageMeta(

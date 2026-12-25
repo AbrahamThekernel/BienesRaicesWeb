@@ -1,5 +1,6 @@
 import { asset } from '../lib/asset';
 
+/** Categorías disponibles para agrupar los bloques de la biblioteca. */
 export const blockCategories = [
   { id: 'texto', label: 'Texto' },
   { id: 'medios', label: 'Medios' },
@@ -7,6 +8,7 @@ export const blockCategories = [
   { id: 'sitio', label: 'Sitio' },
 ];
 
+/** Catálogo de bloques insertables con su etiqueta, categoría, icono y HTML inicial. */
 export const blockDefinitions = [
   {
     id: 'heading',
@@ -182,6 +184,11 @@ export const blockDefinitions = [
   },
 ];
 
+/**
+ * Busca la definición de un bloque por su identificador.
+ * @param {string} id
+ * @returns {object|undefined}
+ */
 export function getBlockDefinition(id) {
   return blockDefinitions.find((block) => block.id === id);
 }

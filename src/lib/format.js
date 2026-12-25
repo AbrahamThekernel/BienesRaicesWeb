@@ -1,5 +1,10 @@
 export const USD_TO_MXN = 17.5;
 
+/**
+ * Convierte el precio de una propiedad a dólares estadounidenses.
+ * @param {object} property ficha con `price` y `currency`.
+ * @returns {number|null} precio en USD o `null` si no hay precio.
+ */
 export function toUSD(property) {
   if (property.price == null) return null;
   return property.currency === 'USD'
@@ -7,17 +12,31 @@ export function toUSD(property) {
     : property.price / USD_TO_MXN;
 }
 
+/**
+ * Formatea un número con separadores locales según el idioma.
+ * @param {number} value cantidad a formatear.
+ * @param {'es'|'en'} [lang] idioma activo.
+ * @param {number} [maximumFractionDigits] máximo de decimales permitidos.
+ */
 export function formatNumber(value, lang = 'es', maximumFractionDigits = 0) {
   return new Intl.NumberFormat(lang === 'es' ? 'es-MX' : 'en-US', {
     maximumFractionDigits,
   }).format(value);
 }
 
+/** Redondea el monto para mostrar precios limpios (miles en cifras altas). */
 function roundNice(amount) {
   if (amount >= 100000) return Math.round(amount / 1000) * 1000;
   return Math.round(amount);
 }
 
+/**
+ * Calcula el texto de precio de una propiedad en la moneda solicitada.
+ * @param {object} property ficha de la propiedad.
+ * @param {'original'|'USD'|'MXN'} [displayCurrency] moneda de presentación.
+ * @param {'es'|'en'} [lang] idioma para el formato numérico.
+ * @returns {string|null} precio formateado o `null` si no hay precio.
+ */
 export function priceFor(property, displayCurrency = 'original', lang = 'es') {
   if (property.price == null) return null;
 
@@ -38,6 +57,13 @@ export function priceFor(property, displayCurrency = 'original', lang = 'es') {
   return `$${formatNumber(roundNice(amount), lang)} ${code}`;
 }
 
+/**
+ * Arma la línea de datos breves (recámaras, baños, huéspedes o superficie).
+ * @param {object} property ficha de la propiedad.
+ * @param {object} t diccionario de textos del idioma activo.
+ * @param {'es'|'en'} [lang] idioma para el formato numérico.
+ * @returns {string} datos separados por «·».
+ */
 export function factsFor(property, t, lang = 'es') {
   const parts = [];
 
@@ -62,6 +88,12 @@ export function factsFor(property, t, lang = 'es') {
   return parts.join(' · ');
 }
 
+/**
+ * Formatea una fecha ISO como mes y año en el idioma activo.
+ * @param {string} iso fecha en formato `AAAA-MM-DD`.
+ * @param {'es'|'en'} [lang] idioma de salida.
+ * @returns {string} fecha legible (por ejemplo «marzo de 2025»).
+ */
 export function formatDate(iso, lang = 'es') {
   return new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-US', {
     month: 'long',
@@ -69,6 +101,13 @@ export function formatDate(iso, lang = 'es') {
   }).format(new Date(`${iso}T12:00:00`));
 }
 
+/**
+ * Devuelve la etiqueta traducida del estado de una propiedad
+ * (nueva, disponible en renta o en venta).
+ * @param {object} property ficha de la propiedad.
+ * @param {object} t diccionario de textos del idioma activo.
+ * @returns {string} etiqueta de estado.
+ */
 export function statusLabel(property, t) {
   if (property.badge === 'new') return t.property.new;
   if (property.category === 'rental') return t.property.available;

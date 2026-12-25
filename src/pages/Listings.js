@@ -10,6 +10,13 @@ import Reveal from '../components/Reveal.js';
 
 const TYPE_OPTIONS = ['casa', 'terreno', 'loft', 'villa', 'hacienda'];
 
+/**
+ * Página de listado de propiedades con filtros, orden, moneda y búsqueda.
+ * @param {Element} container Contenedor de la página.
+ * @param {object} [options]
+ * @param {'featured'|'rentals'|'mls'} [options.mode='featured'] Conjunto a listar.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createListingsPage(container, { mode = 'featured' } = {}) {
   const mount = createMount(container);
 
@@ -27,11 +34,13 @@ export function createListingsPage(container, { mode = 'featured' } = {}) {
     filtersOpen: false,
   };
 
+  /** Aplica un parche al estado de filtros y vuelve a renderizar. */
   const update = (patch) => {
     Object.assign(state, patch);
     render();
   };
 
+  /** Devuelve las propiedades base según el modo (destacadas, rentas o todas). */
   function getPool() {
     if (mode === 'rentals') {
       return properties.filter((property) => property.category === 'rental');
@@ -41,6 +50,7 @@ export function createListingsPage(container, { mode = 'featured' } = {}) {
       .filter((property) => (mode === 'featured' ? property.source === 'own' : true));
   }
 
+  /** Filtra por origen, texto, recámaras, tipo y precio, y aplica el orden actual. */
   function getFiltered(pool, lang) {
     let list = [...pool];
 
@@ -104,6 +114,7 @@ export function createListingsPage(container, { mode = 'featured' } = {}) {
     return list;
   }
 
+  /** Limpia los filtros, borra la query de la URL y repinta. */
   const resetFilters = () => {
     Object.assign(state, {
       query: '',
@@ -117,6 +128,7 @@ export function createListingsPage(container, { mode = 'featured' } = {}) {
     render();
   };
 
+  /** Construye la cabecera, la barra y panel de filtros y la rejilla de resultados. */
   function build() {
     const lang = getLang();
     const tr = t();
@@ -336,6 +348,7 @@ export function createListingsPage(container, { mode = 'featured' } = {}) {
     ];
   }
 
+  /** Actualiza metadatos, repinta el listado y reactiva las mejoras. */
   function render() {
     const intro = t().listings[mode];
     setPageMeta(`${intro.title1} ${intro.titleEm}`, intro.intro);

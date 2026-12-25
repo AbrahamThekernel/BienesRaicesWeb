@@ -4,6 +4,8 @@ import { t } from './i18n.js';
 /**
  * Visor de imágenes a pantalla completa.
  * Se construye de forma imperativa y se destruye al cerrar.
+ * @param {{images?: string[], startIndex?: number, label?: string}} options
+ *   lista de imágenes, índice inicial y texto accesible del visor.
  */
 export function openLightbox({ images = [], startIndex = 0, label = '' }) {
   const slides = (images || []).filter(Boolean);
@@ -19,11 +21,13 @@ export function openLightbox({ images = [], startIndex = 0, label = '' }) {
   const previousOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
 
+  /** Cambia la diapositiva activa de forma circular y vuelve a pintar el visor. */
   const goTo = (index) => {
     current = ((index % total) + total) % total;
     render();
   };
 
+  /** Cierra el visor, limpia sus nodos y restaura el scroll del documento. */
   const close = () => {
     if (closed) return;
     closed = true;
@@ -33,6 +37,7 @@ export function openLightbox({ images = [], startIndex = 0, label = '' }) {
     document.body.style.overflow = previousOverflow;
   };
 
+  /** Atiende Escape (cerrar) y las flechas izquierda/derecha (navegar). */
   const onKey = (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -46,6 +51,7 @@ export function openLightbox({ images = [], startIndex = 0, label = '' }) {
     }
   };
 
+  /** Dibuja el diálogo del visor con la diapositiva actual y sus controles. */
   function render() {
     mount.update(
       h(

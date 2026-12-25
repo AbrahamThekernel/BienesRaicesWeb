@@ -1,4 +1,8 @@
-/** Actualiza el título y la descripción de la página activa. */
+/**
+ * Actualiza el título y la descripción de la página activa.
+ * @param {string} [title] título de la página; si falta se usa el título del sitio.
+ * @param {string} [description] descripción para la meta etiqueta `description`.
+ */
 export function setPageMeta(title, description) {
   const fullTitle = title
     ? `${title} — HOMES by Guiomar`

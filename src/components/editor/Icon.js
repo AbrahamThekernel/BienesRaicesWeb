@@ -81,6 +81,11 @@ const paths = {
     '<rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" />',
 };
 
+/**
+ * Renderiza un icono SVG de línea a partir del catálogo interno.
+ * @param {{name: string, size?: number, strokeWidth?: number, className?: string}} props
+ * @returns {HTMLElement}
+ */
 export default function Icon({ name, size = 19, strokeWidth = 1.6, className = '' }) {
   return h('svg', {
     class: className,

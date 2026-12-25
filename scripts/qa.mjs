@@ -1,3 +1,8 @@
+/**
+ * QA de la landing: comprueba menú móvil, filtros/moneda/búsqueda, lightbox de galería,
+ * formulario de contacto, newsletter, buscador de home, cambio de idioma, imágenes y
+ * página 404; recopila errores de consola y fallos.
+ */
 import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:5173';
@@ -5,6 +10,12 @@ const browser = await chromium.launch();
 const issues = [];
 let checks = 0;
 
+/**
+ * Registra una comprobación y acumula los fallos junto con su detalle.
+ * @param {string} name Nombre de la comprobación.
+ * @param {boolean} condition Resultado de la comprobación.
+ * @param {string} [detail] Detalle opcional para diagnóstico.
+ */
 function check(name, condition, detail = '') {
   checks += 1;
   if (condition) {
@@ -15,6 +26,11 @@ function check(name, condition, detail = '') {
   }
 }
 
+/**
+ * Abre una página nueva con el viewport indicado y escucha errores de consola y página.
+ * @param {{ width: number, height: number }} [viewport] Tamaño de la ventana.
+ * @returns {Promise<import('playwright').Page>} Página lista para usar.
+ */
 async function newPage(viewport = { width: 1280, height: 900 }) {
   const page = await browser.newPage({ viewport });
   page.on('console', (msg) => {

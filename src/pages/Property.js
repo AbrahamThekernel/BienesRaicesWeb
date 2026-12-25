@@ -15,12 +15,20 @@ import PropertyCard from '../components/PropertyCard.js';
 import Reveal from '../components/Reveal.js';
 import { notFoundView } from './NotFound.js';
 
+/**
+ * Página de detalle de una propiedad; muestra la vista 404 si el slug no existe.
+ * @param {Element} container Contenedor de la página.
+ * @param {object} [options]
+ * @param {string} [options.slug] Slug de la propiedad.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createPropertyPage(container, { slug } = {}) {
   const mount = createMount(container);
   const property = getProperty(slug);
 
   if (!property) {
     let renderMissing;
+    /** Renderiza la vista de propiedad no encontrada y sus metadatos. */
     const renderNotFound = () => {
       setPageMeta(t().notFound.title, t().notFound.copy);
       mount.update(notFoundView());
@@ -32,12 +40,14 @@ export function createPropertyPage(container, { slug } = {}) {
 
   const inquiry = createInquiry(property, () => render());
 
+  /** Devuelve la ruta de listado a la que debe volver el botón de regreso. */
   function backTo() {
     if (property.category === 'rental') return '/rentas';
     if (property.source === 'ampi') return '/todas-las-casas';
     return '/propiedades';
   }
 
+  /** Obtiene hasta tres propiedades relacionadas completando con la misma categoría. */
   function relatedProperties() {
     let related = getRelated(property, 3);
     if (related.length < 3) {
@@ -55,6 +65,7 @@ export function createPropertyPage(container, { slug } = {}) {
     return related;
   }
 
+  /** Construye las filas de la ficha técnica omitiendo los datos vacíos. */
   function detailRows(lang, tr) {
     const rows = [
       property.bedrooms > 0 && {
@@ -92,6 +103,7 @@ export function createPropertyPage(container, { slug } = {}) {
     return rows.filter(Boolean);
   }
 
+  /** Construye el hero, descripción, consulta, galería, ficha, mapa y relacionadas. */
   function build() {
     const lang = getLang();
     const tr = t();
@@ -309,6 +321,7 @@ export function createPropertyPage(container, { slug } = {}) {
     ];
   }
 
+  /** Actualiza metadatos, repinta la propiedad y reactiva las mejoras. */
   function render() {
     const lang = getLang();
     setPageMeta(property.name, property[`tagline_${lang}`]);

@@ -25,6 +25,11 @@ const LOCATION_COORDS = {
   'La Aurora': { lng: -100.7420645, lat: 20.9233314, zoom: 14.8 },
 };
 
+/**
+ * Devuelve las coordenadas y el zoom del mapa para una colonia o zona.
+ * @param {string} location nombre de la ubicación de la propiedad.
+ * @returns {{lng: number, lat: number, zoom: number}} coordenadas con respaldo por defecto.
+ */
 export function coordsForLocation(location) {
   return LOCATION_COORDS[location] || DEFAULT_COORDS;
 }

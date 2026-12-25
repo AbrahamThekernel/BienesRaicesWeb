@@ -1,3 +1,7 @@
+/**
+ * Script de depuración: recorre la portada local, registra alturas, secciones,
+ * elementos `.reveal` sin mostrar y errores de consola, y guarda una captura completa.
+ */
 import { chromium } from 'playwright';
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -6,6 +10,7 @@ page.on('console', (msg) => logs.push(`${msg.type()}: ${msg.text()}`));
 page.on('pageerror', (err) => logs.push(`pageerror: ${err}`));
 await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
 await page.evaluate(async () => {
+  /** Espera el número de milisegundos indicado. */
   const delay = (ms) => new Promise((r) => setTimeout(r, ms));
   for (let y = 0; y < document.body.scrollHeight; y += 500) {
     window.scrollTo(0, y);

@@ -1,5 +1,7 @@
+/** Clave de `localStorage` donde se persiste el estado del editor. */
 export const STORAGE_KEY = 'hbg-page-editor-v1';
 
+/** Tipografías disponibles con su valor CSS listo para usar. */
 export const FONT_OPTIONS = [
   { label: 'Cormorant Garamond', value: "'Cormorant Garamond', Georgia, 'Times New Roman', serif" },
   { label: 'Georgia', value: "Georgia, 'Times New Roman', serif" },
@@ -9,6 +11,7 @@ export const FONT_OPTIONS = [
   { label: 'Helvetica', value: "Helvetica, Arial, sans-serif" },
 ];
 
+/** Paletas de color predefinidas para la página. */
 export const COLOR_PRESETS = [
   {
     name: 'Casa de campo',
@@ -36,6 +39,7 @@ export const COLOR_PRESETS = [
   },
 ];
 
+/** Sombras predefinidas para los bloques y la página. */
 export const SHADOW_PRESETS = [
   { id: 'natural', label: 'Natural', x: 0, y: 16, blur: 48, spread: 0, color: 'rgba(62, 48, 42, 0.08)', inset: false },
   { id: 'deep', label: 'Profunda', x: 0, y: 24, blur: 70, spread: -8, color: 'rgba(30, 20, 15, 0.24)', inset: false },
@@ -44,6 +48,7 @@ export const SHADOW_PRESETS = [
   { id: 'crisp', label: 'Crisp', x: 0, y: 2, blur: 0, spread: 0, color: 'rgba(62, 48, 42, 0.16)', inset: false },
 ];
 
+/** Formas decorativas disponibles para el fondo. */
 export const SHAPE_TYPES = [
   { id: 'circle', label: 'Círculo' },
   { id: 'blob', label: 'Orgánica' },
@@ -52,6 +57,7 @@ export const SHAPE_TYPES = [
   { id: 'line', label: 'Línea' },
 ];
 
+/** Configuración inicial de tipografía, colores, fondo, sombras y estructura. */
 export const defaultSettings = {
   typography: {
     headingFont: FONT_OPTIONS[0].value,
@@ -91,6 +97,10 @@ export const defaultSettings = {
   },
 };
 
+/**
+ * Crea el estado vacío de una página con sus bloques, estilos y contenidos por idioma.
+ * @returns {object}
+ */
 export function createPageState() {
   return {
     order: [],
@@ -102,6 +112,10 @@ export function createPageState() {
   };
 }
 
+/**
+ * Crea el estado vacío de una plantilla (cabecera o pie) con contenido por idioma y estilos.
+ * @returns {object}
+ */
 export function createTemplateState() {
   return {
     content: { es: {}, en: {} },
@@ -109,6 +123,10 @@ export function createTemplateState() {
   };
 }
 
+/**
+ * Crea el almacén inicial del editor con la configuración por defecto y las plantillas base.
+ * @returns {object}
+ */
 export function createDefaultStore() {
   return {
     version: 1,
@@ -119,6 +137,11 @@ export function createDefaultStore() {
   };
 }
 
+/**
+ * Convierte un objeto de sombra en una cadena CSS válida para `box-shadow`.
+ * @param {object} shadow
+ * @returns {string}
+ */
 export function shadowValue(shadow) {
   return `${shadow.inset ? 'inset ' : ''}${shadow.x}px ${shadow.y}px ${shadow.blur}px ${shadow.spread}px ${shadow.color}`;
 }

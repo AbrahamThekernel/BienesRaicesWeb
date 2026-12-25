@@ -1,3 +1,8 @@
+/**
+ * Prueba de arrastre del editor: edición del texto del header, creación de bloques
+ * personalizados, reordenación arrastrando, persistencia tras guardar/recargar,
+ * previsualización y restablecimiento del sitio.
+ */
 import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:5173';
@@ -8,6 +13,12 @@ const errors = [];
 page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()));
 page.on('pageerror', (err) => errors.push(err.message));
 const out = [];
+/**
+ * Registra y muestra el resultado de una comprobación individual.
+ * @param {string} name Nombre de la comprobación.
+ * @param {boolean} ok Resultado de la comprobación.
+ * @param {string} [detail] Detalle opcional para diagnóstico.
+ */
 const check = (name, ok, detail = '') => {
   out.push({ name, ok: Boolean(ok) });
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` :: ${detail}` : ''}`);

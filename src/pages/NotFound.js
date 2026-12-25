@@ -3,6 +3,7 @@ import { t } from '../lib/i18n.js';
 import { href } from '../lib/router.js';
 import { setPageMeta } from '../lib/meta.js';
 
+/** Vista reutilizable de página no encontrada (404). */
 export function notFoundView() {
   return h(
     'section',
@@ -14,9 +15,11 @@ export function notFoundView() {
   );
 }
 
+/** Página 404 que monta la vista de no encontrado y fija sus metadatos. */
 export function createNotFoundPage(container) {
   const mount = createMount(container);
 
+  /** Fija los metadatos 404 y monta la vista correspondiente. */
   const render = () => {
     setPageMeta(t().notFound.title, t().notFound.copy);
     mount.update(notFoundView());

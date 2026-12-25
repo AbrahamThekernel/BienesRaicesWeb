@@ -2,11 +2,25 @@ import { h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { href } from '../lib/router.js';
 
-/* Carrusel de fotos reutilizable.
-   - Todas las diapositivas se renderizan y se muestran u ocultan desde
-     `enhance()` (JavaScript), lo que conserva el estado entre repintados.
-   - Flechas, puntos, contador, teclado y swipe táctil.
-   - Puede enlazar la diapositiva o abrir el visor de imágenes. */
+/**
+ * Carrusel de fotos reutilizable.
+ * - Todas las diapositivas se renderizan y se muestran u ocultan desde
+ *   `enhance()` (JavaScript), lo que conserva el estado entre repintados.
+ * - Flechas, puntos, contador, teclado y swipe táctil.
+ * - Puede enlazar la diapositiva o abrir el visor de imágenes.
+ *
+ * @param {object} [options]
+ * @param {string[]} [options.images=[]] URLs de las imágenes.
+ * @param {string} [options.label=''] Etiqueta accesible del carrusel.
+ * @param {string|null} [options.to=null] Ruta a la que enlaza cada diapositiva.
+ * @param {string} [options.slideClassName='carousel-slide'] Clase de cada diapositiva.
+ * @param {string} [options.className=''] Clases adicionales del contenedor.
+ * @param {number} [options.imageWidth=900] Ancho intrínseco de las imágenes.
+ * @param {number} [options.imageHeight=700] Alto intrínseco de las imágenes.
+ * @param {string} [options.loading='lazy'] Estrategia de carga de imágenes.
+ * @param {boolean} [options.lightbox=false] Abre el visor al pulsar una diapositiva.
+ * @returns {object|null} Nodo del carrusel o `null` si no hay imágenes.
+ */
 export default function PhotoCarousel({
   images = [],
   label = '',
@@ -24,6 +38,7 @@ export default function PhotoCarousel({
 
   const altBase = label ? `${label} — ` : '';
 
+  /** Crea el nodo de una diapositiva (botón de visor, enlace o div simple). */
   const renderSlide = (src, index) => {
     const image = h('img', {
       src,

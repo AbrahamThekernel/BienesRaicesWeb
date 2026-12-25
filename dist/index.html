@@ -10,6 +10,7 @@
     />
     <meta name="theme-color" content="#faf7f1" />
     <script>
+      // Aplica el tema oscuro guardado antes del primer pintado para evitar parpadeos.
       (function () {
         try {
           if (window.localStorage.getItem('hbg-theme') !== 'dark') return;

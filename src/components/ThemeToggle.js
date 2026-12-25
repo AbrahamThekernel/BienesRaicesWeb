@@ -2,6 +2,7 @@ import { h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { isDarkTheme, toggleTheme } from '../lib/theme.js';
 
+/** Icono de sol usado cuando el tema oscuro está activo. */
 function SunIcon() {
   return h(
     'svg',
@@ -24,6 +25,7 @@ function SunIcon() {
   );
 }
 
+/** Icono de luna usado cuando el tema claro está activo. */
 function MoonIcon() {
   return h(
     'svg',
@@ -45,6 +47,12 @@ function MoonIcon() {
   );
 }
 
+/**
+ * Botón que alterna entre tema claro y oscuro.
+ * @param {object} [options]
+ * @param {'icon'|'menu'} [options.variant='icon'] Variante compacta o con texto.
+ * @returns {object} Nodo del botón.
+ */
 export default function ThemeToggle({ variant = 'icon' } = {}) {
   const dark = isDarkTheme();
   const label = dark ? t().nav.lightMode : t().nav.darkMode;

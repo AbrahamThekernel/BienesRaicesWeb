@@ -2,6 +2,7 @@ import { h } from '../lib/ui.js';
 import { t } from '../lib/i18n.js';
 import { buildSearch, navigate } from '../lib/router.js';
 
+/** Envía la búsqueda del formulario a la página de todas las casas. */
 function handleSubmit(event) {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
@@ -13,6 +14,7 @@ function handleSubmit(event) {
   navigate(`/todas-las-casas${buildSearch(query)}`);
 }
 
+/** Formulario de búsqueda de propiedades por texto, origen y recámaras. */
 export default function SearchForm() {
   return h(
     'form',

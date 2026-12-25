@@ -4,6 +4,7 @@ const STORAGE_KEY = 'hbg-lang';
 
 const listeners = new Set();
 
+/** Lee el idioma guardado en `localStorage`; por defecto devuelve `'es'`. */
 function readLang() {
   try {
     return window.localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'es';
@@ -14,20 +15,28 @@ function readLang() {
 
 let lang = readLang();
 
+/** Sincroniza el atributo `lang` del documento con el idioma activo. */
 function applyDocumentLang() {
   document.documentElement.lang = lang === 'es' ? 'es-MX' : 'en';
 }
 
 applyDocumentLang();
 
+/** Devuelve el idioma activo (`'es'` o `'en'`). */
 export function getLang() {
   return lang;
 }
 
+/** Devuelve el diccionario de textos del idioma activo. */
 export function t() {
   return ui[lang];
 }
 
+/**
+ * Cambia el idioma activo, actualiza el documento, lo guarda en `localStorage`
+ * y notifica a los suscriptores.
+ * @param {'es'|'en'} next nuevo idioma.
+ */
 export function setLang(next) {
   const value = next === 'en' ? 'en' : 'es';
   if (value === lang) return;
@@ -41,6 +50,11 @@ export function setLang(next) {
   listeners.forEach((listener) => listener(lang));
 }
 
+/**
+ * Registra una función que se ejecutará al cambiar el idioma.
+ * @param {(lang: string) => void} listener callback suscrito.
+ * @returns {() => void} función para cancelar la suscripción.
+ */
 export function subscribeLang(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);

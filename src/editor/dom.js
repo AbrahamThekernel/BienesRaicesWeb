@@ -77,10 +77,20 @@ const TEMPLATE_STYLE_PROPERTIES = [
   'backgroundImage',
 ];
 
+/**
+ * Comprueba si un valor es una instancia de `Element` del DOM.
+ * @param {*} value
+ * @returns {boolean}
+ */
 function isElement(value) {
   return value instanceof Element;
 }
 
+/**
+ * Localiza la raíz de la plantilla de cabecera o pie, con respaldo por clase CSS.
+ * @param {'header'|'footer'} name
+ * @returns {Element|null}
+ */
 export function getTemplateRoot(name) {
   return (
     document.querySelector(`[data-editor-template="${name}"]`) ||
@@ -88,6 +98,12 @@ export function getTemplateRoot(name) {
   );
 }
 
+/**
+ * Determina si un elemento puede editarse como texto: excluye interfaz del editor,
+ * elementos de formulario o medios y nodos con hijos de bloque.
+ * @param {Element} element
+ * @returns {boolean}
+ */
 function isAllowedTextElement(element) {
   if (!element || !element.tagName) return false;
   if (element.closest('[data-hbg-ui]')) return false;
@@ -108,11 +124,22 @@ function isAllowedTextElement(element) {
   return true;
 }
 
+/**
+ * Devuelve todos los elementos editables permitidos dentro de un contenedor.
+ * @param {Element} root
+ * @returns {Element[]}
+ */
 export function getEditableTexts(root) {
   if (!isElement(root)) return [];
   return Array.from(root.querySelectorAll(EDITABLE_SELECTOR)).filter(isAllowedTextElement);
 }
 
+/**
+ * Asigna índices y el identificador de bloque a los textos editables y los devuelve.
+ * @param {Element} root
+ * @param {string} blockId
+ * @returns {Element[]}
+ */
 function prepareEditable(root, blockId) {
   const nodes = getEditableTexts(root);
   nodes.forEach((node, index) => {
@@ -122,6 +149,14 @@ function prepareEditable(root, blockId) {
   return nodes;
 }
 
+/**
+ * Aplica los contenidos HTML guardados a los textos editables del bloque, omitiendo
+ * los que tienen foco y los marcados como dinámicos.
+ * @param {Element} root
+ * @param {Object<string,string>} map
+ * @param {string} blockId
+ * @param {{skipFocused?: boolean}} [options]
+ */
 function applyTextMap(root, map, blockId, { skipFocused = true } = {}) {
   if (!map || typeof map !== 'object') return;
   const nodes = prepareEditable(root, blockId);
@@ -134,6 +169,12 @@ function applyTextMap(root, map, blockId, { skipFocused = true } = {}) {
   });
 }
 
+/**
+ * Recoge el HTML actual de los textos editables del bloque indexados por posición.
+ * @param {Element} root
+ * @param {string} blockId
+ * @returns {Object<string,string>}
+ */
 function collectTextMap(root, blockId) {
   const nodes = prepareEditable(root, blockId);
   return nodes.reduce((map, node, index) => {
@@ -142,6 +183,11 @@ function collectTextMap(root, blockId) {
   }, {});
 }
 
+/**
+ * Busca en el DOM el elemento de un bloque por su identificador.
+ * @param {string} id
+ * @returns {Element|null}
+ */
 export function getBlockElement(id) {
   if (!id) return null;
   try {
@@ -151,6 +197,11 @@ export function getBlockElement(id) {
   }
 }
 
+/**
+ * Encuentra el elemento editable más cercano al objetivo de un evento, si está permitido.
+ * @param {EventTarget|null} target
+ * @returns {Element|null}
+ */
 export function getEditableTarget(target) {
   if (!(target instanceof Element)) return null;
   const candidate = target.closest(EDITABLE_SELECTOR);
@@ -159,6 +210,11 @@ export function getEditableTarget(target) {
     : null;
 }
 
+/**
+ * Obtiene una etiqueta legible para un bloque a partir de su plantilla, título o tipo.
+ * @param {Element|null} element
+ * @returns {string}
+ */
 export function getBlockLabel(element) {
   if (!element) return 'Bloque';
   if (element.dataset.hbgTemplate === 'header') return 'Header';
@@ -177,6 +233,12 @@ export function getBlockLabel(element) {
   return 'Sección';
 }
 
+/**
+ * Sanea HTML no confiable eliminando etiquetas y atributos peligrosos y restringiendo
+ * los iframes a mapas permitidos.
+ * @param {string} html
+ * @returns {string}
+ */
 export function sanitizeBlockHtml(html) {
   if (!html || typeof html !== 'string') return '';
   const template = document.createElement('template');
@@ -209,6 +271,12 @@ export function sanitizeBlockHtml(html) {
   return template.innerHTML;
 }
 
+/**
+ * Clona un bloque eliminando atributos, clases y estilos propios del editor para
+ * obtener su HTML limpio y persistible.
+ * @param {Element} node
+ * @returns {string}
+ */
 export function cleanBlockHtml(node) {
   if (!node) return '';
   const clone = node.cloneNode(true);
@@ -230,6 +298,11 @@ export function cleanBlockHtml(node) {
   return clone.outerHTML;
 }
 
+/**
+ * Limpia las propiedades de estilo de bloque conocidas y aplica las indicadas.
+ * @param {HTMLElement} element
+ * @param {Object<string,string>} [styles]
+ */
 function setStyleProperties(element, styles = {}) {
   BLOCK_STYLE_PROPERTIES.forEach((property) => {
     element.style.removeProperty(property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`));
@@ -240,6 +313,11 @@ function setStyleProperties(element, styles = {}) {
   });
 }
 
+/**
+ * Limpia las propiedades de estilo de plantilla conocidas y aplica las indicadas.
+ * @param {HTMLElement} element
+ * @param {Object<string,string>} [styles]
+ */
 function setTemplateStyleProperties(element, styles = {}) {
   TEMPLATE_STYLE_PROPERTIES.forEach((property) => {
     element.style.removeProperty(property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`));
@@ -250,6 +328,12 @@ function setTemplateStyleProperties(element, styles = {}) {
   });
 }
 
+/**
+ * Marca la raíz de una plantilla como bloque editable y le aplica estilos y textos guardados.
+ * @param {Element|null} root
+ * @param {object} template
+ * @param {string} lang
+ */
 function applyTemplate(root, template, lang) {
   if (!root) return;
   const name = root.dataset.editorTemplate;
@@ -262,6 +346,10 @@ function applyTemplate(root, template, lang) {
   applyTextMap(root, template?.content?.[lang], name);
 }
 
+/**
+ * Asigna identificadores estables y atributos de bloque a los hijos originales de `main`.
+ * @param {HTMLElement} main
+ */
 function ensureBaseBlockAttributes(main) {
   Array.from(main.children).forEach((element, index) => {
     if (element.dataset.hbgCustom === 'true') return;
@@ -274,6 +362,11 @@ function ensureBaseBlockAttributes(main) {
   });
 }
 
+/**
+ * Reconstruye y añade al DOM los bloques personalizados guardados en la página.
+ * @param {HTMLElement} main
+ * @param {object} page
+ */
 function addCustomBlocks(main, page) {
   (page.customBlocks || []).forEach((block) => {
     const holder = document.createElement('div');
@@ -288,6 +381,10 @@ function addCustomBlocks(main, page) {
   });
 }
 
+/**
+ * Lee el orden actual de los bloques de `main` según su estilo `order` y su posición DOM.
+ * @returns {string[]}
+ */
 export function readBlockOrder() {
   const main = document.querySelector('main');
   if (!main) return [];
@@ -306,6 +403,12 @@ export function readBlockOrder() {
     .map((block) => block.id);
 }
 
+/**
+ * Aplica el orden guardado a los bloques mediante la propiedad CSS `order`, añadiendo
+ * al final los bloques nuevos que no estaban en la lista.
+ * @param {HTMLElement} main
+ * @param {object} page
+ */
 function applyOrder(main, page) {
   const blocks = Array.from(main.children).filter((block) => block.dataset.editorBlockId);
   if (!page?.order?.length) {
@@ -325,6 +428,11 @@ function applyOrder(main, page) {
   main.classList.add('hbg-reordered');
 }
 
+/**
+ * Aplica la configuración global del editor al documento: variables CSS, fuentes
+ * importadas y fondo de la página.
+ * @param {object} settings
+ */
 export function applyEditorSettings(settings) {
   const root = document.documentElement;
   const body = document.body;
@@ -384,6 +492,13 @@ export function applyEditorSettings(settings) {
   body.dataset.hbgBackground = background.type;
 }
 
+/**
+ * Sincroniza el estado guardado de una página con el DOM: bloques personalizados,
+ * visibilidad, estilos, imágenes, textos, orden, selección y plantillas.
+ * @param {object} store
+ * @param {string} pathname
+ * @param {string} lang
+ */
 export function applyPageToDom(store, pathname, lang) {
   const main = document.querySelector('main');
   if (!main) return;
@@ -438,6 +553,13 @@ export function applyPageToDom(store, pathname, lang) {
   );
 }
 
+/**
+ * Captura el estado actual del DOM de la página y las plantillas en una copia del almacén.
+ * @param {object} store
+ * @param {string} pathname
+ * @param {string} lang
+ * @returns {object}
+ */
 export function capturePageFromDom(store, pathname, lang) {
   const next = structuredClone(store);
   if (!next.pages[pathname]) {

@@ -1,3 +1,7 @@
+/**
+ * Prueba de temas claro/oscuro: persistencia, colores de fondo/footer, flechas de
+ * selects, listados, menú móvil, previsualización y editor en modo oscuro.
+ */
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -9,6 +13,12 @@ const browser = await chromium.launch();
 const issues = [];
 let checks = 0;
 
+/**
+ * Registra una comprobación y acumula los fallos junto con su detalle.
+ * @param {string} name Nombre de la comprobación.
+ * @param {boolean} condition Resultado de la comprobación.
+ * @param {string} [detail] Detalle opcional para diagnóstico.
+ */
 function check(name, condition, detail = '') {
   checks += 1;
   if (condition) {
@@ -19,6 +29,11 @@ function check(name, condition, detail = '') {
   }
 }
 
+/**
+ * Crea un contexto y una página nuevos, escuchando errores de consola y de página.
+ * @param {{ width: number, height: number }} [viewport] Tamaño de la ventana.
+ * @returns {Promise<{ context: import('playwright').BrowserContext, page: import('playwright').Page }>}
+ */
 async function newPage(viewport = { width: 1280, height: 900 }) {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
@@ -29,12 +44,23 @@ async function newPage(viewport = { width: 1280, height: 900 }) {
   return { context, page };
 }
 
+/**
+ * Borra la preferencia de tema guardada y recarga la portada.
+ * @param {import('playwright').Page} page Página del navegador.
+ */
 async function resetTheme(page) {
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
   await page.evaluate(() => window.localStorage.removeItem('hbg-theme'));
   await page.reload({ waitUntil: 'networkidle' });
 }
 
+/**
+ * Inspecciona el estilo de la flecha nativa de un select, incluido su color si el
+ * navegador soporta `base-select`.
+ * @param {import('playwright').Page} page Página del navegador.
+ * @param {string} selector Selector CSS del elemento select.
+ * @returns {Promise<{ supports: boolean, appearance: string, backgroundImage: string, iconColor: string } | null>}
+ */
 async function selectArrow(page, selector) {
   return page.evaluate((sel) => {
     const select = document.querySelector(sel);

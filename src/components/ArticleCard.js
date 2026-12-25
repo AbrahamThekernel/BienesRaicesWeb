@@ -3,6 +3,14 @@ import { getLang, t } from '../lib/i18n.js';
 import { formatDate } from '../lib/format.js';
 import { href } from '../lib/router.js';
 
+/**
+ * Tarjeta enlazada de un artículo del journal: imagen, categoría, fecha,
+ * título, extracto y enlace de lectura.
+ * @param {object} [options]
+ * @param {object} [options.article] Artículo con datos por idioma.
+ * @param {boolean} [options.large=false] Aplica la variante destacada.
+ * @returns {object} Nodo virtual del enlace.
+ */
 export default function ArticleCard({ article, large = false } = {}) {
   const lang = getLang();
   const title = article[`title_${lang}`];

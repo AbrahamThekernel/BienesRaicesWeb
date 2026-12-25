@@ -1,10 +1,19 @@
+/**
+ * Utilidad de capturas: recibe páginas como "ruta::nombre[::desktop|mobile]" y guarda
+ * pantallas completas en /tmp/opencode/hbg con los errores de consola detectados.
+ */
 import { chromium } from 'playwright';
 
 const pages = process.argv.slice(2);
 const browser = await chromium.launch();
 
+/**
+ * Desplaza la página en pasos para activar animaciones perezosas y vuelve arriba.
+ * @param {import('playwright').Page} page Página a recorrer.
+ */
 async function autoScroll(page) {
   await page.evaluate(async () => {
+    /** Espera el número de milisegundos indicado. */
     const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const step = Math.floor(window.innerHeight * 0.6);
     for (let y = 0; y < document.body.scrollHeight; y += step) {
@@ -16,6 +25,12 @@ async function autoScroll(page) {
   });
 }
 
+/**
+ * Abre la ruta indicada, hace scroll, espera y guarda una captura de página completa.
+ * @param {string} path Ruta relativa del sitio.
+ * @param {string} name Nombre base del archivo de salida.
+ * @param {{ width: number, height: number }} viewport Tamaño de la página.
+ */
 async function shoot(path, name, viewport) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   const errors = [];

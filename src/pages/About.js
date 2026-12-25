@@ -6,9 +6,15 @@ import { href } from '../lib/router.js';
 import { setPageMeta } from '../lib/meta.js';
 import Reveal from '../components/Reveal.js';
 
+/**
+ * Página «Sobre Guiomar» con hero, retrato, enfoque de trabajo y CTA.
+ * @param {Element} container Contenedor de la página.
+ * @returns {{ render: Function, update: Function, destroy: Function }}
+ */
 export function createAboutPage(container) {
   const mount = createMount(container);
 
+  /** Construye las secciones de la página con los textos del idioma activo. */
   function build() {
     const tr = t();
 
@@ -85,6 +91,7 @@ export function createAboutPage(container) {
     ];
   }
 
+  /** Actualiza metadatos, repinta el contenido y reactiva las mejoras. */
   function render() {
     const lang = getLang();
     setPageMeta(lang === 'es' ? 'Sobre Guiomar' : 'About Guiomar', t().about.intro);

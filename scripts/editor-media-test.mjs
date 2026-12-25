@@ -1,3 +1,7 @@
+/**
+ * Prueba de medios del editor: importación y borrado de fuentes, subida y borrado de
+ * imagen de fondo y reemplazo de la imagen de un bloque en una página de propiedad.
+ */
 import { chromium } from 'playwright';
 import path from 'node:path';
 
@@ -11,6 +15,12 @@ page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()));
 page.on('pageerror', (err) => errors.push(err.message));
 let checks = 0;
 let failed = 0;
+/**
+ * Registra y muestra una comprobación individual, actualizando los contadores.
+ * @param {string} name Nombre de la comprobación.
+ * @param {boolean} ok Resultado de la comprobación.
+ * @param {string} [detail] Detalle opcional para diagnóstico.
+ */
 const check = (name, ok, detail = '') => {
   checks += 1;
   if (!ok) failed += 1;

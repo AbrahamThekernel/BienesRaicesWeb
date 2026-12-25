@@ -16,6 +16,11 @@ import {
 } from '../../editor/state.js';
 import Icon from './Icon.js';
 
+/**
+ * Devuelve el título legible de la ruta actual para la barra del editor.
+ * @param {string} pathname Ruta de la página.
+ * @returns {string}
+ */
 function routeTitle(pathname) {
   if (pathname === '/') return 'Inicio';
   if (pathname === '/propiedades') return 'Propiedades';
@@ -29,6 +34,11 @@ function routeTitle(pathname) {
   return 'Página';
 }
 
+/**
+ * Renderiza un botón de icono de la barra de herramientas.
+ * @param {{label: string, icon: string, active?: boolean, onClick: Function}} props
+ * @returns {HTMLElement}
+ */
 function ToolButton({ label, icon, active = false, onClick }) {
   return h(
     'button',
@@ -45,6 +55,14 @@ function ToolButton({ label, icon, active = false, onClick }) {
   );
 }
 
+/**
+ * Renderiza la barra superior del editor (deshacer/rehacer, zoom, paneles,
+ * guardado, menú de opciones y diálogo de HTML personalizado).
+ * @param {object} state Estado actual del editor.
+ * @param {object} ui Estado de interfaz compartido.
+ * @param {Function} refresh Fuerza el repintado de la UI.
+ * @returns {Array<Node>|null}
+ */
 export function renderToolbar(state, ui, refresh) {
   if (!state.enabled || state.preview) return null;
 
@@ -53,6 +71,9 @@ export function renderToolbar(state, ui, refresh) {
   );
   const savedLabel = state.dirty ? 'Sin guardar' : state.savedAt ? 'Guardado' : 'Borrador';
 
+  /**
+   * Cierra el menú de más opciones y repinta la barra.
+   */
   const closeMore = () => {
     ui.moreOpen = false;
     refresh();

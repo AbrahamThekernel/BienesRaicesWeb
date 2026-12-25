@@ -4,6 +4,13 @@ import { factsFor, priceFor, statusLabel } from '../lib/format.js';
 import { href } from '../lib/router.js';
 import PhotoCarousel from './PhotoCarousel.js';
 
+/**
+ * Tarjeta de propiedad con carrusel de imágenes, datos clave, precio y estado.
+ * @param {object} [options]
+ * @param {object} [options.property] Datos de la propiedad.
+ * @param {string} [options.currency='original'] Moneda de visualización del precio.
+ * @returns {object} Nodo de artículo enlazado al detalle.
+ */
 export default function PropertyCard({ property, currency = 'original' } = {}) {
   const lang = getLang();
   const price = priceFor(property, currency, lang);

@@ -6,6 +6,7 @@ import { enhanceMaps } from './maps.js';
    - carruseles de fotos con teclado, swipe y puntos
    - apertura del visor de imágenes */
 
+/** Marca los elementos `[data-reveal]` para que aparezcan con animación al entrar en pantalla. */
 function enhanceReveals(root) {
   root.querySelectorAll('[data-reveal]').forEach((node) => {
     if (node.dataset.revealReady) return;
@@ -28,6 +29,7 @@ function enhanceReveals(root) {
   });
 }
 
+/** Conecta los carruseles `[data-photo-carousel]` una sola vez y sincroniza sus diapositivas. */
 function enhanceCarousels(root) {
   root.querySelectorAll('[data-photo-carousel]').forEach((carousel) => {
     if (carousel.__hbgCarousel) {
@@ -37,9 +39,11 @@ function enhanceCarousels(root) {
       return;
     }
 
+    /** Devuelve las diapositivas actuales del carrusel en orden. */
     const getSlides = () => Array.from(carousel.querySelectorAll('[data-carousel-slide]'));
     if (!getSlides().length) return;
 
+    /** Devuelve el índice activo saneado dentro de los límites del carrusel. */
     const currentIndex = () => {
       const total = getSlides().length;
       if (!total) return 0;
@@ -47,6 +51,7 @@ function enhanceCarousels(root) {
       return Math.min(Math.max(value, 0), total - 1);
     };
 
+    /** Pinta la diapositiva activa, los puntos y el contador. */
     const apply = () => {
       const slides = getSlides();
       const total = slides.length;
@@ -67,6 +72,7 @@ function enhanceCarousels(root) {
       carousel.dataset.index = String(index);
     };
 
+    /** Cambia a la diapositiva indicada de forma circular y la pinta. */
     const goTo = (value) => {
       const total = getSlides().length;
       if (!total) return;
