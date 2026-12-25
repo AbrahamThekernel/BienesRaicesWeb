@@ -1,5 +1,5 @@
 import { h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { getLang, localized, t } from '../lib/i18n.js';
 import { formatDate } from '../lib/format.js';
 import { href } from '../lib/router.js';
 
@@ -13,8 +13,8 @@ import { href } from '../lib/router.js';
  */
 export default function ArticleCard({ article, large = false } = {}) {
   const lang = getLang();
-  const title = article[`title_${lang}`];
-  const excerpt = article[`excerpt_${lang}`];
+  const title = localized(article, 'title', lang);
+  const excerpt = localized(article, 'excerpt', lang);
 
   return h(
     'a',

@@ -1,14 +1,25 @@
+import { emptyContentByLang } from '../i18n/languages.js';
+
 /** Clave de `localStorage` donde se persiste el estado del editor. */
 export const STORAGE_KEY = 'hbg-page-editor-v1';
 
 /** Tipografías disponibles con su valor CSS listo para usar. */
+const SERIF_FALLBACKS = "'Noto Serif JP', 'Noto Serif SC', 'Noto Serif HK', 'Noto Serif', Georgia, 'Times New Roman', serif";
+const SANS_FALLBACKS = "'Noto Sans JP', 'Noto Sans SC', 'Noto Sans HK', 'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+/** Respaldo tipográfico para idiomas con escrituras no latinas. */
+export const NON_LATIN_SERIF_FALLBACKS = SERIF_FALLBACKS;
+/** Respaldo tipográfico para idiomas con escrituras no latinas. */
+export const NON_LATIN_SANS_FALLBACKS = SANS_FALLBACKS;
+
+/** Tipografías disponibles con su valor CSS listo para usar. */
 export const FONT_OPTIONS = [
-  { label: 'Cormorant Garamond', value: "'Cormorant Garamond', Georgia, 'Times New Roman', serif" },
-  { label: 'Georgia', value: "Georgia, 'Times New Roman', serif" },
-  { label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
-  { label: 'Inter', value: "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" },
-  { label: 'Sistema', value: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" },
-  { label: 'Helvetica', value: "Helvetica, Arial, sans-serif" },
+  { label: 'Cormorant Garamond', value: `'Cormorant Garamond', ${SERIF_FALLBACKS}` },
+  { label: 'Georgia', value: `Georgia, ${SERIF_FALLBACKS}` },
+  { label: 'Times New Roman', value: `'Times New Roman', ${SERIF_FALLBACKS}` },
+  { label: 'Inter', value: `'Inter', ${SANS_FALLBACKS}` },
+  { label: 'Sistema', value: SANS_FALLBACKS },
+  { label: 'Helvetica', value: `Helvetica, Arial, ${SANS_FALLBACKS}` },
 ];
 
 /** Paletas de color predefinidas para la página. */
@@ -108,7 +119,7 @@ export function createPageState() {
     customBlocks: [],
     blockStyles: {},
     media: {},
-    content: { es: {}, en: {} },
+    content: emptyContentByLang(),
   };
 }
 
@@ -118,7 +129,7 @@ export function createPageState() {
  */
 export function createTemplateState() {
   return {
-    content: { es: {}, en: {} },
+    content: emptyContentByLang(),
     styles: {},
   };
 }

@@ -165,7 +165,14 @@ async function newPage(viewport = { width: 1280, height: 900 }) {
 {
   const page = await newPage();
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-  await page.locator('.site-header-actions .locale-switch button', { hasText: 'EN' }).click();
+  const trigger = page.locator('.site-header-actions .locale-trigger');
+  check('selector de idioma visible', await trigger.isVisible());
+  check('código de idioma inicial ES', (await trigger.innerText()).trim().startsWith('ES'));
+  check('flecha desplegable visible', await trigger.locator('.locale-trigger-chevron').isVisible());
+  await trigger.click();
+  const options = page.locator('.site-header-actions .locale-option');
+  check('nueve opciones de idioma', (await options.count()) === 9, `${await options.count()} opciones`);
+  await page.locator('.site-header-actions .locale-option[data-lang="en"]').click();
   await page.waitForTimeout(300);
   const title = await page.locator('h1').first().innerText();
   check('language switch translates home', title.includes('More than'), title);
@@ -175,7 +182,14 @@ async function newPage(viewport = { width: 1280, height: 900 }) {
   const htmlLang = await page.locator('html').getAttribute('lang');
   check('html lang attribute updates', htmlLang === 'en', htmlLang);
   await page.screenshot({ path: '/tmp/opencode/hbg/qa-home-en.png' });
-  await page.locator('.site-header-actions .locale-switch button', { hasText: 'ES' }).click();
+  await trigger.click();
+  await page.locator('.site-header-actions .locale-option[data-lang="fr"]').click();
+  await page.waitForTimeout(300);
+  const titleFr = await page.locator('h1').first().innerText();
+  check('third language translates home', titleFr.includes('Plus qu'), titleFr);
+  await trigger.click();
+  await page.locator('.site-header-actions .locale-option[data-lang="es"]').click();
+  await page.waitForTimeout(200);
   await page.close();
 }
 

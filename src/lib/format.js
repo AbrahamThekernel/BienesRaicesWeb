@@ -1,3 +1,5 @@
+import { localeForLang } from '../i18n/languages.js';
+
 export const USD_TO_MXN = 17.5;
 
 /**
@@ -15,11 +17,11 @@ export function toUSD(property) {
 /**
  * Formatea un número con separadores locales según el idioma.
  * @param {number} value cantidad a formatear.
- * @param {'es'|'en'} [lang] idioma activo.
+ * @param {string} [lang] idioma activo.
  * @param {number} [maximumFractionDigits] máximo de decimales permitidos.
  */
 export function formatNumber(value, lang = 'es', maximumFractionDigits = 0) {
-  return new Intl.NumberFormat(lang === 'es' ? 'es-MX' : 'en-US', {
+  return new Intl.NumberFormat(localeForLang(lang), {
     maximumFractionDigits,
   }).format(value);
 }
@@ -34,7 +36,7 @@ function roundNice(amount) {
  * Calcula el texto de precio de una propiedad en la moneda solicitada.
  * @param {object} property ficha de la propiedad.
  * @param {'original'|'USD'|'MXN'} [displayCurrency] moneda de presentación.
- * @param {'es'|'en'} [lang] idioma para el formato numérico.
+ * @param {string} [lang] idioma para el formato numérico.
  * @returns {string|null} precio formateado o `null` si no hay precio.
  */
 export function priceFor(property, displayCurrency = 'original', lang = 'es') {
@@ -61,7 +63,7 @@ export function priceFor(property, displayCurrency = 'original', lang = 'es') {
  * Arma la línea de datos breves (recámaras, baños, huéspedes o superficie).
  * @param {object} property ficha de la propiedad.
  * @param {object} t diccionario de textos del idioma activo.
- * @param {'es'|'en'} [lang] idioma para el formato numérico.
+ * @param {string} [lang] idioma para el formato numérico.
  * @returns {string} datos separados por «·».
  */
 export function factsFor(property, t, lang = 'es') {
@@ -91,11 +93,11 @@ export function factsFor(property, t, lang = 'es') {
 /**
  * Formatea una fecha ISO como mes y año en el idioma activo.
  * @param {string} iso fecha en formato `AAAA-MM-DD`.
- * @param {'es'|'en'} [lang] idioma de salida.
+ * @param {string} [lang] idioma de salida.
  * @returns {string} fecha legible (por ejemplo «marzo de 2025»).
  */
 export function formatDate(iso, lang = 'es') {
-  return new Intl.DateTimeFormat(lang === 'es' ? 'es-MX' : 'en-US', {
+  return new Intl.DateTimeFormat(localeForLang(lang), {
     month: 'long',
     year: 'numeric',
   }).format(new Date(`${iso}T12:00:00`));

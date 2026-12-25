@@ -1,5 +1,5 @@
 import { createMount, h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { t } from '../lib/i18n.js';
 import { asset } from '../lib/asset.js';
 import { enhance } from '../lib/enhance.js';
 import { setPageMeta } from '../lib/meta.js';
@@ -135,8 +135,7 @@ export function createContactPage(container) {
 
   /** Actualiza metadatos, repinta el contenido y reactiva las mejoras. */
   function render() {
-    const lang = getLang();
-    setPageMeta(lang === 'es' ? 'Contacto' : 'Contact', t().contact.intro);
+    setPageMeta(t().meta.contactTitle, t().contact.intro);
     mount.update(build());
     enhance(container);
   }

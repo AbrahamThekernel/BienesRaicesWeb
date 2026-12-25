@@ -1,5 +1,6 @@
 import { createMount, h } from '../lib/ui.js';
 import { getLang, setLang, t } from '../lib/i18n.js';
+import { LANGUAGES, languageFor } from '../i18n/languages.js';
 import { getEditorState, toggleEditor } from '../editor/state.js';
 import { getRoute, href } from '../lib/router.js';
 import { propertyLinks } from '../data/site.js';
@@ -56,6 +57,7 @@ function isActive(pathname, to, end = false) {
 export function createHeader(container) {
   const mount = createMount(container);
   let open = false;
+  let localeOpen = false;
   let indicatorFrame = 0;
   let indicatorReady = false;
   let observedNav = null;
@@ -125,6 +127,7 @@ export function createHeader(container) {
   const closeMenu = () => {
     if (!open) return;
     open = false;
+    localeOpen = false;
     document.body.style.overflow = '';
     render();
   };
@@ -136,40 +139,89 @@ export function createHeader(container) {
     render();
   };
 
-  /** Genera el conmutador de idioma EN/ES con el estado activo actual. */
-  const localeSwitch = (className = '') =>
-    h(
+  /**
+   * Genera el selector de idioma: muestra el código del idioma activo con una
+   * flecha hacia abajo y despliega el resto de idiomas disponibles.
+   * @param {string} [className] Clase adicional para la variante móvil.
+   * @returns {object} Nodo virtual del selector.
+   */
+  const localeSwitch = (className = '') => {
+    const current = languageFor(getLang());
+    return h(
       'div',
       {
         class: `locale-switch ${className}`.trim(),
-        role: 'group',
-        'aria-label': t().nav.language,
         'data-hbg-ui': '',
       },
       h(
         'button',
         {
           type: 'button',
-          lang: 'en',
-          class: getLang() === 'en' ? 'is-active' : '',
-          'aria-pressed': getLang() === 'en' ? 'true' : 'false',
-          onClick: () => setLang('en'),
+          class: 'locale-trigger',
+          'aria-haspopup': 'listbox',
+          'aria-expanded': localeOpen ? 'true' : 'false',
+          'aria-label': `${t().nav.language}: ${current.name}`,
+          lang: current.htmlLang,
+          onClick: (event) => {
+            event.stopPropagation();
+            localeOpen = !localeOpen;
+            render();
+          },
         },
-        'EN'
+        h('span', { class: 'locale-trigger-code' }, current.label),
+        h('span', { class: 'locale-trigger-chevron', 'aria-hidden': 'true' },
+          h('svg', {
+            viewBox: '0 0 12 8',
+            width: 10,
+            height: 7,
+            fill: 'none',
+            stroke: 'currentColor',
+            'stroke-width': 1.6,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            'aria-hidden': 'true',
+            focusable: 'false',
+            html: '<path d="M1 1.5 6 6.5 11 1.5" />',
+          })
+        )
       ),
-      h('span', { 'aria-hidden': 'true' }, '/'),
-      h(
-        'button',
-        {
-          type: 'button',
-          lang: 'es-MX',
-          class: getLang() === 'es' ? 'is-active' : '',
-          'aria-pressed': getLang() === 'es' ? 'true' : 'false',
-          onClick: () => setLang('es'),
-        },
-        'ES'
-      )
+      localeOpen
+        ? h(
+            'div',
+            {
+              class: 'locale-menu',
+              role: 'listbox',
+              'aria-label': t().nav.language,
+              onClick: (event) => event.stopPropagation(),
+            },
+            LANGUAGES.map((language) =>
+              h(
+                'button',
+                {
+                  key: language.code,
+                  type: 'button',
+                  role: 'option',
+                  class: `locale-option ${language.code === current.code ? 'is-active' : ''}`.trim(),
+                  lang: language.htmlLang,
+                  'data-lang': language.code,
+                  'aria-selected': language.code === current.code ? 'true' : 'false',
+                  onClick: () => {
+                    localeOpen = false;
+                    if (language.code === current.code) {
+                      render();
+                      return;
+                    }
+                    setLang(language.code);
+                  },
+                },
+                h('span', { class: 'locale-option-code' }, language.label),
+                h('span', { class: 'locale-option-name' }, language.name)
+              )
+            )
+          )
+        : null
     );
+  };
 
   /** Crea un enlace de navegación marcado como activo según la ruta actual. */
   const navLink = (to, label, { end = false, className = '', onClick } = {}) => {
@@ -378,13 +430,27 @@ export function createHeader(container) {
     scheduleIndicator();
   }
 
-  /** Cierra el menú móvil al pulsar Escape. */
+  /** Cierra el menú móvil o el selector de idioma al pulsar Escape. */
   const onKeyDown = (event) => {
-    if (event.key === 'Escape' && open) closeMenu();
+    if (event.key !== 'Escape') return;
+    if (localeOpen) {
+      localeOpen = false;
+      render();
+      return;
+    }
+    if (open) closeMenu();
+  };
+  /** Cierra el selector de idioma al pulsar fuera de él. */
+  const onDocumentClick = (event) => {
+    if (!localeOpen) return;
+    if (event.target instanceof Element && event.target.closest('.locale-switch')) return;
+    localeOpen = false;
+    render();
   };
   /** Recalcula el indicador cuando cambia el tamaño de la ventana. */
   const onResize = () => scheduleIndicator();
   document.addEventListener('keydown', onKeyDown);
+  document.addEventListener('click', onDocumentClick);
   window.addEventListener('resize', onResize);
   document.fonts?.ready?.then(scheduleIndicator);
 
@@ -396,6 +462,7 @@ export function createHeader(container) {
     /** Quita listeners, cancela frames y limpia el montaje del header. */
     destroy() {
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('click', onDocumentClick);
       window.removeEventListener('resize', onResize);
       if (indicatorFrame) window.cancelAnimationFrame(indicatorFrame);
       resizeObserver?.disconnect();

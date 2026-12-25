@@ -1,4 +1,5 @@
 import { shadowValue } from './defaults';
+import { emptyContentByLang } from '../i18n/languages.js';
 
 const EDITABLE_SELECTOR = [
   'h1',
@@ -428,6 +429,28 @@ function applyOrder(main, page) {
   main.classList.add('hbg-reordered');
 }
 
+
+const SERIF_NON_LATIN = "'Noto Serif JP', 'Noto Serif SC', 'Noto Serif HK', 'Noto Serif'";
+const SANS_NON_LATIN = "'Noto Sans JP', 'Noto Sans SC', 'Noto Sans HK', 'Noto Sans'";
+
+/**
+ * Añade respaldos para escrituras no latinas a una pila tipográfica si aún no
+ * los incluye, para que japonés, chino, ruso y ucraniano se muestren bien.
+ * @param {string} value Pila CSS `font-family`.
+ * @param {'serif'|'sans'} kind Tipo de fuente.
+ * @returns {string} Pila con respaldos no latinos.
+ */
+function withNonLatinFallbacks(value, kind) {
+  const stack = String(value || '').trim();
+  if (!stack) return stack;
+  const marker = kind === 'serif' ? 'Noto Serif JP' : 'Noto Sans JP';
+  if (stack.includes(marker)) return stack;
+  const fallbacks = kind === 'serif' ? SERIF_NON_LATIN : SANS_NON_LATIN;
+  // Inserta los respaldos antes del genérico final cuando exista.
+  const generic = kind === 'serif' ? /,\s*serif\s*$/i : /,\s*sans-serif\s*$/i;
+  if (generic.test(stack)) return stack.replace(generic, `, ${fallbacks}, ${kind === 'serif' ? 'serif' : 'sans-serif'}`);
+  return `${stack}, ${fallbacks}`;
+}
 /**
  * Aplica la configuración global del editor al documento: variables CSS, fuentes
  * importadas y fondo de la página.
@@ -445,8 +468,8 @@ export function applyEditorSettings(settings) {
   root.style.setProperty('--ink', colors.ink);
   root.style.setProperty('--rose', colors.rose);
   root.style.setProperty('--line', colors.line);
-  root.style.setProperty('--serif', typography.headingFont);
-  root.style.setProperty('--sans', typography.bodyFont);
+  root.style.setProperty('--serif', withNonLatinFallbacks(typography.headingFont, 'serif'));
+  root.style.setProperty('--sans', withNonLatinFallbacks(typography.bodyFont, 'sans'));
   root.style.setProperty('--heading-weight', String(typography.headingWeight));
   root.style.setProperty('--heading-tracking', `${typography.headingTracking}em`);
   root.style.setProperty('--content-width', `${structure.contentWidth}px`);
@@ -568,7 +591,7 @@ export function capturePageFromDom(store, pathname, lang) {
       hidden: [],
       customBlocks: [],
       blockStyles: {},
-      content: { es: {}, en: {} },
+      content: emptyContentByLang(),
     };
   }
   const page = next.pages[pathname];

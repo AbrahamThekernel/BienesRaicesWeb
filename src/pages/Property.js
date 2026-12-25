@@ -1,5 +1,5 @@
 import { createMount, h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { getLang, localized, t } from '../lib/i18n.js';
 import { enhance } from '../lib/enhance.js';
 import { href } from '../lib/router.js';
 import { openLightbox } from '../lib/lightbox.js';
@@ -110,6 +110,9 @@ export function createPropertyPage(container, { slug } = {}) {
     const price = priceFor(property, 'original', lang);
     const gallery = property.gallery || [];
     const details = detailRows(lang, tr);
+    const tagline = localized(property, 'tagline', lang);
+    const description = localized(property, 'description', lang) || [];
+    const neighborhoodNote = localized(property, 'neighborhoodNote', lang);
 
     return [
       h(
@@ -163,11 +166,11 @@ export function createPropertyPage(container, { slug } = {}) {
           'div',
           null,
           h('p', { class: 'eyebrow' }, tr.property.story),
-          h('h2', { class: 'story-lede' }, property[`tagline_${lang}`]),
+          h('h2', { class: 'story-lede' }, tagline),
           h(
             'div',
             { class: 'prose' },
-            property[`description_${lang}`].map((paragraph) =>
+            description.map((paragraph) =>
               h('p', { key: paragraph.slice(0, 32) }, paragraph)
             )
           )
@@ -253,7 +256,7 @@ export function createPropertyPage(container, { slug } = {}) {
             {},
             h('p', { class: 'eyebrow' }, tr.property.neighborhood),
             h('h2', null, property.location),
-            h('p', { class: 'intro-copy' }, property[`neighborhoodNote_${lang}`])
+            h('p', { class: 'intro-copy' }, neighborhoodNote)
           )
         ),
         MapEmbed({
@@ -324,7 +327,7 @@ export function createPropertyPage(container, { slug } = {}) {
   /** Actualiza metadatos, repinta la propiedad y reactiva las mejoras. */
   function render() {
     const lang = getLang();
-    setPageMeta(property.name, property[`tagline_${lang}`]);
+    setPageMeta(property.name, localized(property, 'tagline', lang));
     mount.update(build());
     enhance(container);
   }

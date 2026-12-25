@@ -1,5 +1,5 @@
 import { createMount, h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { getLang, localized, t } from '../lib/i18n.js';
 import { enhance } from '../lib/enhance.js';
 import { href } from '../lib/router.js';
 import { setPageMeta } from '../lib/meta.js';
@@ -35,8 +35,10 @@ export function createArticlePage(container, { slug } = {}) {
     const lang = getLang();
     const tr = t();
     const related = articles.filter((item) => item.slug !== article.slug).slice(0, 3);
-    const paragraphs = article[`body_${lang}`];
-    const pullQuote = article[`pullQuote_${lang}`];
+    const title = localized(article, 'title', lang);
+    const excerpt = localized(article, 'excerpt', lang);
+    const paragraphs = localized(article, 'body', lang) || [];
+    const pullQuote = localized(article, 'pullQuote', lang);
 
     return [
       h(
@@ -50,8 +52,8 @@ export function createArticlePage(container, { slug } = {}) {
             { class: 'eyebrow' },
             `${tr.categories[article.category]} · ${formatDate(article.date, lang)}`
           ),
-          h('h1', null, article[`title_${lang}`]),
-          h('p', { class: 'story-lede article-excerpt' }, article[`excerpt_${lang}`]),
+          h('h1', null, title),
+          h('p', { class: 'story-lede article-excerpt' }, excerpt),
           h(
             'p',
             { class: 'article-byline' },
@@ -64,7 +66,7 @@ export function createArticlePage(container, { slug } = {}) {
           h('img', {
             class: 'article-cover',
             src: article.image,
-            alt: article[`title_${lang}`],
+            alt: title,
             width: '1600',
             height: '1000',
           })
@@ -118,7 +120,7 @@ export function createArticlePage(container, { slug } = {}) {
   /** Actualiza metadatos SEO, repinta el artículo y reactiva las mejoras. */
   function render() {
     const lang = getLang();
-    setPageMeta(article[`title_${lang}`], article[`excerpt_${lang}`]);
+    setPageMeta(localized(article, 'title', lang), localized(article, 'excerpt', lang));
     mount.update(build());
     enhance(container);
   }

@@ -1,5 +1,5 @@
 import { createMount, h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { getLang, localized, t } from '../lib/i18n.js';
 import { enhance } from '../lib/enhance.js';
 import { href } from '../lib/router.js';
 import { setPageMeta } from '../lib/meta.js';
@@ -23,6 +23,8 @@ export function createJournalPage(container) {
   function build() {
     const lang = getLang();
     const tr = t();
+    const featureTitle = localized(featureArticle, 'title', lang);
+    const featureExcerpt = localized(featureArticle, 'excerpt', lang);
 
     return [
       h(
@@ -43,7 +45,7 @@ export function createJournalPage(container) {
           { class: 'journal-feature-image', href: href(`/journal/${featureArticle.slug}`) },
           h('img', {
             src: featureArticle.image,
-            alt: featureArticle[`title_${lang}`],
+            alt: featureTitle,
             width: '900',
             height: '750',
           })
@@ -62,10 +64,10 @@ export function createJournalPage(container) {
             h(
               'a',
               { href: href(`/journal/${featureArticle.slug}`) },
-              featureArticle[`title_${lang}`]
+              featureTitle
             )
           ),
-          h('p', { class: 'intro-copy' }, featureArticle[`excerpt_${lang}`]),
+          h('p', { class: 'intro-copy' }, featureExcerpt),
           h(
             'a',
             { class: 'text-link', href: href(`/journal/${featureArticle.slug}`) },
@@ -113,9 +115,8 @@ export function createJournalPage(container) {
 
   /** Actualiza metadatos, repinta el journal y reactiva las mejoras. */
   function render() {
-    const lang = getLang();
     setPageMeta(
-      lang === 'es' ? 'Journal — Notas de San Miguel' : 'Journal — Notes from San Miguel',
+      t().meta.journalTitle,
       t().journal.title1 + t().journal.titleEm
     );
     mount.update(build());

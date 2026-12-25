@@ -105,8 +105,33 @@ html[data-theme='dark'] .form-success-mark {
 
 /* ——— Header y navegación ——— */
 
-html[data-theme='dark'] .locale-switch button {
+html[data-theme='dark'] .locale-trigger,
+html[data-theme='dark'] .locale-option-code {
   color: var(--muted);
+}
+
+html[data-theme='dark'] .locale-trigger:hover,
+html[data-theme='dark'] .locale-trigger[aria-expanded='true'],
+html[data-theme='dark'] .locale-option {
+  color: var(--ink);
+}
+
+html[data-theme='dark'] .locale-trigger:hover,
+html[data-theme='dark'] .locale-trigger[aria-expanded='true'] {
+  border-bottom-color: var(--ink);
+}
+
+html[data-theme='dark'] .locale-menu {
+  background: #1b1613;
+  border-color: var(--line);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .locale-option:hover,
+html[data-theme='dark'] .locale-option:focus-visible,
+html[data-theme='dark'] .locale-option.is-active {
+  background: var(--surface);
+  color: var(--rose);
 }
 
 html[data-theme='dark'] .site-logo img {

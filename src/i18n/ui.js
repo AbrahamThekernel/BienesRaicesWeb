@@ -1,6 +1,20 @@
+import fr from './locales/fr.js';
+import de from './locales/de.js';
+import ru from './locales/ru.js';
+import uk from './locales/uk.js';
+import ja from './locales/ja.js';
+import zh from './locales/zh.js';
+import yue from './locales/yue.js';
+
 export const ui = {
   es: {
     locale: 'es-MX',
+    meta: {
+      homeTitle: 'Casas con alma en San Miguel de Allende',
+      aboutTitle: 'Sobre Guiomar',
+      contactTitle: 'Contacto',
+      journalTitle: 'Journal — Notas de San Miguel',
+    },
     nav: {
       home: 'Inicio',
       properties: 'Propiedades',
@@ -325,6 +339,12 @@ export const ui = {
 
   en: {
     locale: 'en-US',
+    meta: {
+      homeTitle: 'Houses with soul in San Miguel de Allende',
+      aboutTitle: 'About Guiomar',
+      contactTitle: 'Contact',
+      journalTitle: 'Journal — Notes from San Miguel',
+    },
     nav: {
       home: 'Home',
       properties: 'Properties',
@@ -643,3 +663,5 @@ export const ui = {
     },
   },
 };
+
+Object.assign(ui, { fr, de, ru, uk, ja, zh, yue });

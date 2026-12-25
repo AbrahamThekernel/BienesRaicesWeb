@@ -213,13 +213,7 @@ export function createHomePage(container) {
 
   /** Actualiza metadatos, repinta la portada y reactiva las mejoras. */
   function render() {
-    const lang = getLang();
-    setPageMeta(
-      lang === 'es'
-        ? 'Casas con alma en San Miguel de Allende'
-        : 'Houses with soul in San Miguel de Allende',
-      t().home.ethosCopy
-    );
+    setPageMeta(t().meta.homeTitle, t().home.ethosCopy);
     mount.update(build());
     enhance(container);
   }

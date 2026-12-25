@@ -5,6 +5,20 @@ import {
   createTemplateState,
   defaultSettings,
 } from './defaults';
+import { LANG_CODES } from '../i18n/languages.js';
+
+/**
+ * Normaliza el mapa de contenidos de una página o plantilla conservando una
+ * entrada por cada idioma soportado.
+ * @param {*} content contenido entrante indexado por idioma.
+ * @returns {Object<string, object>} contenidos válidos por idioma.
+ */
+function normalizeContent(content) {
+  const source = isPlainObject(content) ? content : {};
+  return Object.fromEntries(
+    LANG_CODES.map((code) => [code, isPlainObject(source[code]) ? { ...source[code] } : {}])
+  );
+}
 
 /**
  * Comprueba si un valor es un objeto plano (no nulo, no array).
@@ -45,10 +59,7 @@ function normalizeTemplate(template) {
   return {
     ...base,
     ...mergeDeep(base, template),
-    content: {
-      es: { ...base.content.es, ...(template.content?.es || {}) },
-      en: { ...base.content.en, ...(template.content?.en || {}) },
-    },
+    content: normalizeContent(template.content),
   };
 }
 
@@ -72,10 +83,7 @@ function normalizePage(page) {
       : [],
     blockStyles: isPlainObject(page.blockStyles) ? page.blockStyles : {},
     media: isPlainObject(page.media) ? page.media : {},
-    content: {
-      es: { ...base.content.es, ...(page.content?.es || {}) },
-      en: { ...base.content.en, ...(page.content?.en || {}) },
-    },
+    content: normalizeContent(page.content),
   };
 }
 

@@ -1,5 +1,5 @@
 import { createMount, h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { getLang, localized, t } from '../lib/i18n.js';
 import { getRoute, href } from '../lib/router.js';
 import { enhance } from '../lib/enhance.js';
 import { setPageMeta } from '../lib/meta.js';
@@ -64,8 +64,8 @@ export function createListingsPage(container, { mode = 'featured' } = {}) {
         [
           property.name,
           property.location,
-          property[`tagline_${lang}`],
-          ...(property[`description_${lang}`] || []),
+          localized(property, 'tagline', lang),
+          ...(localized(property, 'description', lang) || []),
         ]
           .join(' ')
           .toLowerCase()

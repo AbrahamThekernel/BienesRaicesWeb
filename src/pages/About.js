@@ -1,5 +1,5 @@
 import { createMount, h } from '../lib/ui.js';
-import { getLang, t } from '../lib/i18n.js';
+import { t } from '../lib/i18n.js';
 import { asset } from '../lib/asset.js';
 import { enhance } from '../lib/enhance.js';
 import { href } from '../lib/router.js';
@@ -93,8 +93,7 @@ export function createAboutPage(container) {
 
   /** Actualiza metadatos, repinta el contenido y reactiva las mejoras. */
   function render() {
-    const lang = getLang();
-    setPageMeta(lang === 'es' ? 'Sobre Guiomar' : 'About Guiomar', t().about.intro);
+    setPageMeta(t().meta.aboutTitle, t().about.intro);
     mount.update(build());
     enhance(container);
   }
