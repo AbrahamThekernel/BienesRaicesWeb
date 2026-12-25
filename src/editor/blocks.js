@@ -90,6 +90,7 @@ export const blockDefinitions = [
   <p class="eyebrow">Siguiente paso</p>
   <h2>Hablemos de tu próxima casa</h2>
   <a class="solid-link" href="${asset('/contacto')}">Consultar disponibilidad</a>
+  
 </section>`,
   },
   {
